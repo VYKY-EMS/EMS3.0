@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VYKY EMS 2.0 – Inteligentní Nexus | Chytré řízení FVE v Home Assistantu</title>
+  <meta name="description" content="VYKY EMS 2.0 (Inteligentní Nexus) je chytrý mozek pro vaši fotovoltaiku na platformě Home Assistant. Spotový trh OTE, předpověď Solcast, ochrana baterie a záporné ceny bez měsíčních paušálů." />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — SMART-HOME DARK & 3 PILÍŘE INTELIGENTNÍHO NEXU
+       ========================================================================== */
+    :root {
+      --bg-base: #090e1a;
+      --bg-elevated: #0d1424;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --bg-card-solid: #111827;
+      --bg-card-hover: rgba(23, 33, 54, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.14);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* Pilíř 1: Solární oranžová / zlatá */
+      --solar-1: #f59e0b;
+      --solar-2: #fb923c;
+      --solar-bg: rgba(245, 158, 11, 0.12);
+      --solar-border: rgba(245, 158, 11, 0.32);
+
+      /* Pilíř 2: Smaragdová / tyrkysová */
+      --emerald-1: #10b981;
+      --emerald-2: #14b8a6;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.34);
+
+      /* Pilíř 3: Elektrická modrá / fialová */
+      --spot-1: #3b82f6;
+      --spot-2: #8b5cf6;
+      --spot-bg: rgba(59, 130, 246, 0.13);
+      --spot-border: rgba(139, 92, 246, 0.34);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 9999px;
+
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --shadow-glow-nexus: 0 0 40px -10px rgba(16, 185, 129, 0.35);
+
+      --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      --container-max: 1180px;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 84px 0;
+      position: relative;
+    }
+
+    .section-alt {
+      background-color: var(--bg-elevated);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      margin-bottom: 48px;
+      max-width: 720px;
+    }
+
+    .section-header.center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--emerald-1);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .section-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-medium);
+      background: var(--bg-card-hover);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-1) 0%, var(--spot-1) 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -6px rgba(59, 130, 246, 0.55);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      border: 1px solid var(--border-medium);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-sm {
+      padding: 10px 18px;
+      font-size: 0.875rem;
+    }
+
+    /* ==========================================================================
+       3. STICKY NAVIGATION
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border-medium);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px -4px rgba(59, 130, 246, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--solar-2), var(--emerald-1), var(--spot-1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: rgba(255, 255, 255, 0.04);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-menu {
+      display: none;
+      padding: 16px 20px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mobile-menu.open {
+      display: block;
+    }
+
+    .mobile-menu a {
+      display: block;
+      padding: 12px 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .mobile-menu .btn {
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding: 72px 0 88px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 50% 45% at 78% 35%, rgba(245, 158, 11, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 68% 65%, rgba(16, 185, 129, 0.13), transparent 65%),
+        radial-gradient(ellipse 50% 45% at 88% 60%, rgba(139, 92, 246, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 40% at 15% 10%, rgba(59, 130, 246, 0.08), transparent 60%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 24, 39, 0.88);
+      border: 1px solid var(--border-medium);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-1);
+      box-shadow: 0 0 10px var(--emerald-1);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 22px;
+      color: var(--text-primary);
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(95deg, var(--solar-2) 0%, var(--emerald-1) 50%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin-bottom: 32px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .micro-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .micro-benefit {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .micro-benefit svg {
+      width: 17px;
+      height: 17px;
+      color: var(--emerald-1);
+      flex-shrink: 0;
+    }
+
+    /* Hero Logo Showcase (Right Column) */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nexus-logo-stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px 24px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 45%, rgba(17, 24, 39, 0.92) 0%, rgba(9, 14, 26, 0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow:
+        0 24px 60px -16px rgba(0, 0, 0, 0.75),
+        0 0 60px -20px rgba(245, 158, 11, 0.25),
+        0 0 60px -20px rgba(16, 185, 129, 0.25),
+        0 0 60px -20px rgba(139, 92, 246, 0.28);
+      backdrop-filter: blur(14px);
+    }
+
+    .nexus-logo-stage::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.45), rgba(16, 185, 129, 0.45), rgba(139, 92, 246, 0.45));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .nexus-svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+    }
+
+    .nexus-caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+
+    .pulse-wave {
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       5. THREE PILLARS SECTION
+       ========================================================================== */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .pillar-card {
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-card::top {
+      content: "";
+    }
+
+    .pillar-card.pillar-solar {
+      border-top: 3px solid var(--solar-1);
+    }
+    .pillar-card.pillar-solar:hover {
+      border-color: var(--solar-border);
+      border-top-color: var(--solar-1);
+      transform: translateY(-4px);
+    }
+
+    .pillar-card.pillar-emerald {
+      border-top: 3px solid var(--emerald-1);
+    }
+    .pillar-card.pillar-emerald:hover {
+      border-color: var(--emerald-border);
+      border-top-color: var(--emerald-1);
+      transform: translateY(-4px);
+    }
+
+    .pillar-card.pillar-spot {
+      border-top: 3px solid var(--spot-1);
+    }
+    .pillar-card.pillar-spot:hover {
+      border-color: var(--spot-border);
+      border-top-color: var(--spot-2);
+      transform: translateY(-4px);
+    }
+
+    .pillar-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .pillar-solar .pillar-icon {
+      background: var(--solar-bg);
+      color: var(--solar-2);
+      border: 1px solid var(--solar-border);
+    }
+
+    .pillar-emerald .pillar-icon {
+      background: var(--emerald-bg);
+      color: var(--emerald-1);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .pillar-spot .pillar-icon {
+      background: var(--spot-bg);
+      color: #60a5fa;
+      border: 1px solid var(--spot-border);
+    }
+
+    .pillar-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .pillar-solar .pillar-tag { color: var(--solar-2); }
+    .pillar-emerald .pillar-tag { color: var(--emerald-1); }
+    .pillar-spot .pillar-tag { color: #818cf8; }
+
+    .pillar-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .pillar-card p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .pillar-points {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .pillar-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .pillar-solar .pillar-points span.dot { color: var(--solar-2); }
+    .pillar-emerald .pillar-points span.dot { color: var(--emerald-1); }
+    .pillar-spot .pillar-points span.dot { color: #60a5fa; }
+
+    /* ==========================================================================
+       6. HOW IT WORKS — LAIC VS TECHNICAL TABS
+       ========================================================================== */
+    .how-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .how-top .section-header {
+      margin-bottom: 0;
+    }
+
+    .tabs-bar {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 13px;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border-medium);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      padding: 11px 20px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald-1) 0%, var(--spot-1) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.4);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Laic Grid */
+    .laic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .laic-card {
+      padding: 26px;
+    }
+
+    .laic-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .laic-emoji {
+      font-size: 1.7rem;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    .laic-card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .laic-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .laic-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .laic-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .laic-list li {
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .laic-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--emerald-1);
+      font-weight: 800;
+    }
+
+    /* Technical Grid */
+    .tech-arch {
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      border-left: 3px solid var(--spot-1);
+    }
+
+    .tech-arch h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .tech-arch p {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .tech-card {
+      padding: 26px;
+    }
+
+    .tech-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tech-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      flex-shrink: 0;
+    }
+
+    .tech-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .tech-list strong {
+      color: var(--text-primary);
+    }
+
+    .tech-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--solar-2);
+    }
+
+    .tech-footer-card {
+      margin-top: 20px;
+      padding: 24px 26px;
+    }
+
+    .tech-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      font-size: 0.85rem;
+      color: #fde68a;
+    }
+
+    /* ==========================================================================
+       7. APP SHOWCASE (UKÁZKY) — 4 CARDS WITH SVG MOCKUPS & FILE BADGES
+       ========================================================================== */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .showcase-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .showcase-media {
+      position: relative;
+      background: #070b14;
+      padding: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .file-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--solar-2);
+      border: 1px solid var(--solar-border);
+    }
+
+    .showcase-body {
+      padding: 24px 26px;
+      flex: 1;
+    }
+
+    .showcase-body h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .showcase-body p {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+    }
+
+    @keyframes dotFlow {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    .dot-a { animation: dotFlow 1.5s infinite 0s; }
+    .dot-b { animation: dotFlow 1.5s infinite 0.35s; }
+    .dot-c { animation: dotFlow 1.5s infinite 0.7s; }
+
+    /* ==========================================================================
+       8. PRICING SECTION
+       ========================================================================== */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .price-card.featured {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, rgba(17, 24, 39, 0.94) 42%);
+      border: 1.5px solid var(--emerald-1);
+      box-shadow: var(--shadow-card), var(--shadow-glow-nexus);
+    }
+
+    .featured-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-bg);
+      color: var(--emerald-1);
+      border: 1px solid var(--emerald-border);
+      margin-bottom: 14px;
+    }
+
+    .price-name {
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .price-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      min-height: 42px;
+    }
+
+    .price-amount {
+      margin: 22px 0 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .price-value {
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .price-period {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .price-card .btn {
+      width: 100%;
+      margin-bottom: 24px;
+    }
+
+    .price-features {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.9rem;
+      flex: 1;
+    }
+
+    .price-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text-secondary);
+    }
+
+    .price-features li.muted {
+      color: var(--text-muted);
+    }
+
+    .price-features li.divider {
+      padding-top: 12px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .icon-check {
+      color: var(--emerald-1);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .icon-cross {
+      color: #f43f5e;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pricing-banner {
+      margin-top: 28px;
+      padding: 22px 26px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1), rgba(245, 158, 11, 0.1));
+      border: 1px solid var(--border-medium);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .pricing-banner strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       9. FAQ ACCORDION
+       ========================================================================== */
+    .faq-wrap {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .faq-item {
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .faq-chevron {
+      width: 20px;
+      height: 20px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--emerald-1);
+    }
+
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    .faq-inner p {
+      padding: 0 24px 22px;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       10. CTA & CONTACT + FOOTER
+       ========================================================================== */
+    .cta-panel {
+      padding: 56px 40px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 65% 80% at 20% 0%, rgba(245, 158, 11, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 80% at 80% 100%, rgba(139, 92, 246, 0.16), transparent 60%),
+        rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border-medium);
+      box-shadow: var(--shadow-card);
+    }
+
+    .cta-panel h2 {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      max-width: 680px;
+      margin: 0 auto 14px;
+    }
+
+    .cta-panel p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+      margin: 0 auto 32px;
+    }
+
+    .contact-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--border-subtle);
+      background: #070b14;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 992px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .hero-visual {
+        order: -1;
+      }
+
+      .nexus-logo-stage {
+        max-width: 360px;
+      }
+
+      .pillars-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .laic-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .laic-card.span-2 {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .nav-links,
+      .nav-actions .btn {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: inline-flex;
+      }
+
+      .tech-grid,
+      .showcase-grid,
+      .laic-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .laic-card.span-2 {
+        grid-column: span 1;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .cta-panel {
+        padding: 40px 22px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        padding: 48px 0 64px;
+      }
+
+      .hero-cta-group .btn,
+      .contact-buttons .btn {
+        width: 100%;
+      }
+
+      .tabs-bar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tab-btn {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+      }
+
+      .pricing-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. STICKY NAVIGACE
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <!-- Brand Logo (Hexagon Chip SVG + Title) -->
+      <a href="#" class="brand" aria-label="VYKY EMS 2.0 – Inteligentní Nexus domů">
+        <span class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="navChipGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f59e0b" />
+                <stop offset="50%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+            <!-- Chip pins -->
+            <path d="M12 3V6M16 2V6M20 3V6M12 26V29M16 26V30M20 26V29M3 12H6M2 16H6M3 20H6M26 12H29M26 16H30M26 20H29" stroke="url(#navChipGrad)" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Hexagon body -->
+            <polygon points="16,5 25,10 25,22 16,27 7,22 7,10" fill="#0f172a" stroke="url(#navChipGrad)" stroke-width="2" />
+            <!-- Pulse waveform -->
+            <polyline points="10,16 13,16 14.8,11.5 17.4,20.5 19.2,16 22,16" stroke="#fb923c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">VYKY EMS 2.0</span>
+          <span class="brand-sub">Inteligentní Nexus</span>
+        </span>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="nav-links" aria-label="Hlavní navigace">
+        <a href="#pilire">Pilíře</a>
+        <a href="#jak-to-funguje">Jak to funguje</a>
+        <a href="#ukazky">Ukázky</a>
+        <a href="#cenik">Ceník</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <!-- CTA + Mobile Hamburger -->
+      <div class="nav-actions">
+        <a href="#kontakt" class="btn btn-primary btn-sm">Nezávazná poptávka</a>
+        <button id="mobile-toggle" class="mobile-toggle" type="button" aria-label="Otevřít menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="mobile-menu">
+      <a href="#pilire" class="mobile-link">Pilíře</a>
+      <a href="#jak-to-funguje" class="mobile-link">Jak to funguje</a>
+      <a href="#ukazky" class="mobile-link">Ukázky</a>
+      <a href="#cenik" class="mobile-link">Ceník</a>
+      <a href="#faq" class="mobile-link">FAQ</a>
+      <a href="#kontakt" class="btn btn-primary mobile-link">Nezávazná poptávka</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         2. HERO SEKCE + LOGO INTELIGENTNÍ NEXUS
+         ====================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <!-- Levá část: Text a CTA -->
+        <div>
+          <div class="hero-badge">
+            <span class="hero-badge-dot"></span>
+            Kompatibilní se střídači Deye • Solax • GoodWe
+          </div>
+
+          <h1>
+            Vaše fotovoltaika konečně začne vydělávat – <span class="gradient-text">i když nejste doma</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>VYKY EMS 2.0 (Inteligentní Nexus)</strong> je chytrý mozek pro vaši domácí elektrárnu. Každých 15 minut vyhodnocuje burzu i počasí a řídí FVE za vás – bez měsíčních paušálů.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#kontakt" class="btn btn-primary">
+              Chci začít šetřit chytře
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a href="#jak-to-funguje" class="btn btn-secondary">Jak to funguje</a>
+          </div>
+
+          <!-- 3 rychlé mikro-benefity -->
+          <div class="micro-benefits">
+            <span class="micro-benefit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              0 Kč měsíční paušál
+            </span>
+            <span class="micro-benefit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Ochrana před zápornými cenami
+            </span>
+            <span class="micro-benefit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Pouze 2 tlačítka a 4 posuvníky
+            </span>
+          </div>
+        </div>
+
+        <!-- Pravá část: Vizuální prezentace loga "Inteligentní Nexus" -->
+        <div class="hero-visual">
+          <div class="nexus-logo-stage">
+            <!--
+              PRO VLASTNÍ PRŮHLEDNÉ PNG LOGO:
+              Stačí odkomentovat řádek níže, uložit logo.png vedle tohoto HTML souboru
+              a smazat/zakomentovat blok <svg class="nexus-svg">...</svg>
+              <img src="logo.png" alt="VYKY EMS 2.0 – Inteligentní Nexus" style="width: 100%; height: auto; margin: 0 auto;" />
+            -->
+            <svg class="nexus-svg" viewBox="0 0 420 410" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Inteligentní Nexus – 3 pilíře řízení FVE">
+              <defs>
+                <!-- Solární oranžová smyčka -->
+                <linearGradient id="solarLoop" x1="85" y1="45" x2="265" y2="210" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fcd34d" />
+                  <stop offset="50%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+                <!-- Zelená smyčka baterie -->
+                <linearGradient id="batteryLoop" x1="70" y1="210" x2="265" y2="310" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#047857" />
+                  <stop offset="55%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#2dd4bf" />
+                </linearGradient>
+                <!-- Modrofialová smyčka spotu -->
+                <linearGradient id="spotLoop" x1="220" y1="120" x2="345" y2="315" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#3b82f6" />
+                  <stop offset="100%" stop-color="#8b5cf6" />
+                </linearGradient>
+                <!-- Centrální čip -->
+                <linearGradient id="chipBorder" x1="155" y1="125" x2="265" y2="245" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#8b5cf6" />
+                </linearGradient>
+                <radialGradient id="chipCore" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#fb923c" stop-opacity="0.38" />
+                  <stop offset="55%" stop-color="#1e3a8a" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </radialGradient>
+                <linearGradient id="waveGrad" x1="170" y1="185" x2="250" y2="185" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#fb923c" />
+                  <stop offset="100%" stop-color="#fcd34d" />
+                </linearGradient>
+                <linearGradient id="titleNexusLeft" x1="60" y1="375" x2="245" y2="375" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+                <linearGradient id="titleNexusRight" x1="255" y1="375" x2="365" y2="375" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fb923c" />
+                  <stop offset="45%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#14b8a6" />
+                </linearGradient>
+              </defs>
+
+              <!-- Jemné pozadí záření tří pilířů -->
+              <circle cx="170" cy="110" r="90" fill="#f59e0b" fill-opacity="0.09" />
+              <circle cx="150" cy="260" r="88" fill="#10b981" fill-opacity="0.09" />
+              <circle cx="285" cy="230" r="92" fill="#8b5cf6" fill-opacity="0.11" />
+
+              <!-- 1. ORANŽOVÁ SMYČKA (SOLÁRNÍ PŘEDPOVĚĎ) -->
+              <path d="M180 262 C98 228, 76 122, 134 68 C184 22, 266 48, 282 118 C258 76, 194 62, 154 96 C116 128, 126 208, 180 262 Z" fill="url(#solarLoop)" opacity="0.95" />
+
+              <!-- Slunce (vlevo nahoře) -->
+              <g transform="translate(115, 74)">
+                <circle cx="0" cy="0" r="16" fill="#fbbf24" stroke="#fef3c7" stroke-width="2" />
+                <g stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="0" y1="-26" x2="0" y2="-20" />
+                  <line x1="0" y1="20" x2="0" y2="26" />
+                  <line x1="-26" y1="0" x2="-20" y2="0" />
+                  <line x1="20" y1="0" x2="26" y2="0" />
+                  <line x1="-18" y1="-18" x2="-14" y2="-14" />
+                  <line x1="14" y1="14" x2="18" y2="18" />
+                  <line x1="18" y1="-18" x2="14" y2="-14" />
+                  <line x1="-14" y1="14" x2="-18" y2="18" />
+                </g>
+              </g>
+
+              <!-- Mráček + šipka predikce (nahoře uprostřed) -->
+              <g transform="translate(198, 68)">
+                <path d="M-24 8 C-30 8, -34 3, -34 -2 C-34 -7, -29 -12, -23 -12 C-21 -21, -12 -27, -2 -26 C7 -25, 14 -19, 16 -10 C22 -10, 27 -5, 27 1 C27 6, 22 8, 16 8 Z" fill="#dbeafe" stroke="#38bdf8" stroke-width="2" />
+                <!-- Predikční čára s tečkami -->
+                <polyline points="-44,32 -26,18 -10,20 4,3" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="-4,3 4,3 4,11" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="-44" cy="32" r="3.5" fill="#10b981" />
+                <circle cx="-26" cy="18" r="3.5" fill="#fbbf24" />
+                <circle cx="-10" cy="20" r="3.5" fill="#fb923c" />
+              </g>
+
+              <!-- 2. SMARAGDOVÁ SMYČKA (BATERIE & OCHRANA) -->
+              <path d="M98 188 C68 256, 118 326, 198 318 C248 313, 286 270, 294 218 C272 262, 232 292, 184 290 C130 288, 102 240, 118 196 Z" fill="url(#batteryLoop)" opacity="0.96" />
+
+              <!-- Ikona baterie (vlevo dole) -->
+              <g transform="translate(106, 256)">
+                <rect x="0" y="0" width="52" height="26" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="2.2" />
+                <rect x="54" y="7" width="5" height="12" rx="2" fill="#34d399" />
+                <!-- Články baterie -->
+                <rect x="5" y="5" width="7" height="16" rx="1.5" fill="#10b981" />
+                <rect x="15" y="5" width="7" height="16" rx="1.5" fill="#34d399" />
+                <rect x="25" y="5" width="7" height="16" rx="1.5" fill="#6ee7b7" />
+                <rect x="35" y="5" width="7" height="16" rx="1.5" fill="#a7f3d0" />
+                <!-- Malý blesk a + nad baterií -->
+                <path d="M12 -20 L6 -10 H12 L9 -2 L19 -13 H13 Z" fill="#34d399" />
+                <text x="27" y="-8" fill="#34d399" font-size="15" font-weight="800" font-family="Inter, sans-serif">+</text>
+              </g>
+
+              <!-- 3. MODROFIALOVÁ SMYČKA (SPOTOVÝ TRH & BURZA) -->
+              <path d="M242 132 C318 134, 362 204, 336 274 C318 318, 266 334, 218 310 C266 312, 304 286, 310 242 C316 198, 284 156, 242 132 Z" fill="url(#spotLoop)" opacity="0.95" />
+
+              <!-- Burzovní graf (vpravo nahoře) -->
+              <g transform="translate(274, 86)">
+                <rect x="0" y="34" width="10" height="26" rx="2" fill="#38bdf8" />
+                <rect x="15" y="20" width="10" height="40" rx="2" fill="#10b981" />
+                <rect x="30" y="28" width="10" height="32" rx="2" fill="#8b5cf6" />
+                <rect x="45" y="10" width="10" height="50" rx="2" fill="#6366f1" />
+                <!-- Stoupající a klesající šipka -->
+                <polyline points="-4,34 18,12 32,22 54,-2" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                <polyline points="44,-2 54,-2 54,8" stroke="#60a5fa" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Červenofialová šipka poklesu (záporné ceny) -->
+                <polyline points="48,32 62,52" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round" />
+                <polyline points="54,52 62,52 62,44" stroke="#a855f7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <!-- Výrazný elektrický blesk (vpravo uprostřed) -->
+              <path d="M332 142 L292 202 H316 L296 266 L346 194 H320 Z" fill="url(#spotLoop)" stroke="#e0f2fe" stroke-width="2" stroke-linejoin="round" />
+
+              <!-- 4. CENTRÁLNÍ ŠESTIÚHELNÍKOVÝ ČIP (MOZEK NEXU) -->
+              <g transform="translate(210, 188)">
+                <!-- Piny čipu kolem dokola -->
+                <g stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+                  <!-- Horní -->
+                  <line x1="-18" y1="-50" x2="-18" y2="-66" />
+                  <line x1="-6" y1="-54" x2="-6" y2="-70" />
+                  <line x1="6" y1="-54" x2="6" y2="-70" />
+                  <line x1="18" y1="-50" x2="18" y2="-66" />
+                  <!-- Dolní -->
+                  <line x1="-18" y1="50" x2="-18" y2="66" />
+                  <line x1="-6" y1="54" x2="-6" y2="70" />
+                  <line x1="6" y1="54" x2="6" y2="70" />
+                  <line x1="18" y1="50" x2="18" y2="66" />
+                  <!-- Levé -->
+                  <line x1="-46" y1="-16" x2="-62" y2="-16" />
+                  <line x1="-46" y1="-5" x2="-64" y2="-5" />
+                  <line x1="-46" y1="6" x2="-64" y2="6" />
+                  <line x1="-46" y1="17" x2="-62" y2="17" />
+                  <!-- Pravé -->
+                  <line x1="46" y1="-16" x2="62" y2="-16" />
+                  <line x1="46" y1="-5" x2="64" y2="-5" />
+                  <line x1="46" y1="6" x2="64" y2="6" />
+                  <line x1="46" y1="17" x2="62" y2="17" />
+                </g>
+
+                <!-- Vnější šestiúhelník -->
+                <polygon points="0,-54 47,-27 47,27 0,54 -47,27 -47,-27" fill="url(#chipCore)" stroke="url(#chipBorder)" stroke-width="3.5" stroke-linejoin="round" />
+                <!-- Vnitřní technologický rám -->
+                <polygon points="0,-42 36,-21 36,21 0,42 -36,21 -36,-21" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" />
+
+                <!-- Vlnovka uprostřed (živý tep FVE) -->
+                <polyline class="pulse-wave" points="-30,0 -17,0 -11,-17 -3,20 6,-22 14,13 20,0 30,0" fill="none" stroke="url(#waveGrad)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+
+              <!-- 5. TEXT LOGA POD GRAFIKOU -->
+              <text x="210" y="382" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="31" font-weight="800" letter-spacing="-0.5">
+                <tspan fill="url(#titleNexusLeft)">Inteligentní </tspan>
+                <tspan fill="url(#titleNexusRight)">Nexus</tspan>
+              </text>
+            </svg>
+            <p class="nexus-caption">3 pilíře autonomního řízení FVE v reálném čase</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. TŘI PILÍŘE INTELIGENTNÍHO NEXU
+         ====================================================================== -->
+    <section id="pilire" class="section section-alt">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Architektura loga v praxi</span>
+          <h2 class="section-title">Tři pilíře Inteligentního Nexu</h2>
+          <p class="section-subtitle">
+            Každá barevná smyčka v našem logu představuje jeden klíčový pilíř, který každých 15 minut spolupracuje pro váš maximální zisk a bezpečí domu.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <!-- Pilíř 1: Oranžový -->
+          <article class="card pillar-card pillar-solar">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </div>
+            <span class="pillar-tag">Pilíř 1 • Solární předpověď</span>
+            <h3>Solární předpověď (Solcast)</h3>
+            <p>
+              Systém vidí na oblohu dopředu. Pokud má zítra svítit, nechá v baterii místo pro energii zdarma ze slunce. Pokud má být tma nebo sněžit, preventivně baterii dobije za nejnižší cenu.
+            </p>
+            <ul class="pillar-points">
+              <li><span class="dot">●</span> Dynamická cílová hladina baterie (50 % až 80 % SOC)</li>
+              <li><span class="dot">●</span> <strong>Reality Check v 11:00:</strong> slunce nedorazilo? Okamžitý přechod do bezpečného režimu</li>
+            </ul>
+          </article>
+
+          <!-- Pilíř 2: Zelený -->
+          <article class="card pillar-card pillar-emerald">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="18" height="10" rx="2" />
+                <line x1="22" y1="11" x2="22" y2="13" />
+                <path d="M11 9.5L8.5 13h3l-1 2.5L13.5 12h-3l.5-2.5z" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <span class="pillar-tag">Pilíř 2 • Baterie &amp; vytěžování</span>
+            <h3>Ochrana baterie &amp; vytěžování</h3>
+            <p>
+              Baterie je nejdražší část elektrárny — proto ji řídíme s ohledem na její životnost. Zároveň efektivně využíváme přebytky tam, kde ušetří nejvíc.
+            </p>
+            <ul class="pillar-points">
+              <li><span class="dot">●</span> <strong>Lázně pro baterii:</strong> automatické balancování článků na 100 % každých 14–17 dní</li>
+              <li><span class="dot">●</span> <strong>Oťukávač bojlerů:</strong> chytré vytěžování spirál bez zbytečného cucání sítě</li>
+            </ul>
+          </article>
+
+          <!-- Pilíř 3: Modrofialový -->
+          <article class="card pillar-card pillar-spot">
+            <div class="pillar-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+            </div>
+            <span class="pillar-tag">Pilíř 3 • Spotový trh &amp; burza</span>
+            <h3>Spotový trh &amp; záporné ceny</h3>
+            <p>
+              Operujeme v přesných 15minutových intervalech OTE. Systém automaticky nakupuje v nejlevnějších oknech, prodává v drahých špičkách a chrání vás před ztrátou.
+            </p>
+            <ul class="pillar-points">
+              <li><span class="dot">●</span> <strong>Stop pod 0 Kč:</strong> okamžité zastavení přetoků při záporných cenách</li>
+              <li><span class="dot">●</span> <strong>Režim GOLD:</strong> při extrémně záporných cenách cíleně dobíjí a spotřebovává</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. JAK TO FUNGUJE (INTERAKTIVNÍ PŘEPÍNAČ: PRO LAIKY / TECHNICKÁ)
+         ====================================================================== -->
+    <section id="jak-to-funguje" class="section">
+      <div class="container">
+        <div class="how-top">
+          <div class="section-header">
+            <span class="eyebrow">Jak to funguje</span>
+            <h2 class="section-title">Chytrá logika, které porozumí každý</h2>
+            <p class="section-subtitle">
+              Přepněte si mezi srozumitelným popisem „člověčinou“ a přesnou technickou specifikací pro nadšence a elektrikáře.
+            </p>
+          </div>
+
+          <div class="tabs-bar" role="tablist" aria-label="Přepínač popisu funkcí">
+            <button id="btn-laik" class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panel-laik">
+              Pro laiky (Člověčinou)
+            </button>
+            <button id="btn-tech" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-tech">
+              Technická specifikace
+            </button>
+          </div>
+        </div>
+
+        <!-- ZÁLOŽKA 1: PRO LAIKY (ČLOVĚČINOU) -->
+        <div id="panel-laik" class="tab-panel active" role="tabpanel" aria-labelledby="btn-laik">
+          <div class="laic-grid">
+            <article class="card laic-card">
+              <span class="laic-emoji" aria-hidden="true">🌤️</span>
+              <h3>Myslíme na zítřek</h3>
+              <p>
+                Systém každých 15 minut sleduje předpověď osvitu <strong>Solcast</strong> a automaticky přepíná režimy od „Pohody“ až po „Krizovku“.
+              </p>
+              <ul class="laic-list">
+                <li>Má svítit? Nechá v baterii místo pro energii zdarma ze střechy.</li>
+                <li>Má být tma či sníh? Včas baterii dobije z levné sítě.</li>
+              </ul>
+            </article>
+
+            <article class="card laic-card">
+              <span class="laic-emoji" aria-hidden="true">📥</span>
+              <h3>Nakupujeme, jen když je nejlevněji</h3>
+              <p>
+                Žádné pevné časy. Systém si spočítá, kolik elektřiny vám bude chybět, a na burze <strong>vyzobe nejlevnější 15minutové sloty</strong>.
+              </p>
+              <p>
+                <strong>Záchranná brzda:</strong> Pokud je levné okno moc daleko a baterie by došla, včas dům přemostí na síť a šetří rezervu.
+              </p>
+            </article>
+
+            <article class="card laic-card">
+              <span class="laic-emoji" aria-hidden="true">📤</span>
+              <h3>Prodáváme, když na tom vyděláte</h3>
+              <ul class="laic-list">
+                <li><strong>Chytrá rezerva:</strong> Nikdy neprodá tolik, aby vám nezbylo do rána.</li>
+                <li><strong>Zlatý důl:</strong> Při extrémní ceně na burze prodá přebytky za maximum.</li>
+                <li><strong>Sluneční past:</strong> Ráno a večer prodá draho, v levném poledni dobije baterii.</li>
+              </ul>
+            </article>
+
+            <article class="card laic-card">
+              <span class="laic-emoji" aria-hidden="true">🛠️</span>
+              <h3>Hlídáme zdraví techniky a záporné ceny</h3>
+              <ul class="laic-list">
+                <li><strong>Stop přetokům:</strong> Pod 0 Kč okamžitě zastaví prodej do sítě.</li>
+                <li><strong>Lázně pro baterii:</strong> Jednou za 14–17 dní srovná články na 100 %.</li>
+                <li><strong>Oťukávač bojlerů:</strong> Zkouší zapínat bojler z přebytků a hlídá odběr.</li>
+              </ul>
+            </article>
+
+            <article class="card laic-card span-2">
+              <span class="laic-emoji" aria-hidden="true">🎮</span>
+              <h3>Vy jste pořád šéfem</h3>
+              <p>
+                Ovládání zvládne každý během vteřiny: stačí <strong>1 hlavní vypínač</strong> a <strong>2 posuvníky pro nákup a prodej</strong> (hladina baterie a cenový strop).
+              </p>
+              <p>
+                Chcete něco jinak než automat? Jakmile ručně pohnete posuvníkem, systém pochopí, že teď velíte vy. Přepne se do <strong>12hodinového manuálního režimu</strong> a nebude se s vámi přetlačovat. Po uplynutí 12 hodin se pak v tichosti vrátí k plné automatizaci.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- ZÁLOŽKA 2: TECHNICKÁ SPECIFIKACE -->
+        <div id="panel-tech" class="tab-panel" role="tabpanel" aria-labelledby="btn-tech">
+          <!-- Architektura -->
+          <div class="card tech-arch">
+            <h3>Architektura systému VYKY EMS 2.0 (Home Assistant)</h3>
+            <p>
+              Plně automatizovaný Energy Management System postavený na platformě <strong>Home Assistant</strong>. Dynamicky řídí střídače <strong>Deye / Solax / GoodWe</strong> a bateriové úložiště v reálném čase + v <strong>15minutových spotových intervalech OTE</strong> na základě 4 proměnných: <em>Cena na burze (Spot OTE)</em>, <em>Předpověď osvitu (Solcast)</em>, <em>Historická spotřeba domu</em> a <em>Uživatelské preference</em>.
+            </p>
+          </div>
+
+          <div class="tech-grid">
+            <!-- 1. Strategické režimy -->
+            <div class="card tech-card">
+              <h3><span class="tech-num">1</span> Strategické režimy (Prediktivní Target SOC)</h3>
+              <ul class="tech-list">
+                <li><strong>Panic</strong> (výroba &le; 8 kWh): Target SOC <strong>80 %</strong> — priorita energetické bezpečnosti (tma, sníh).</li>
+                <li><strong>Winter</strong> (výroba &le; 15 kWh): Target SOC <strong>70 %</strong> — zvýšená zimní rezerva.</li>
+                <li><strong>Cloudy</strong> (výroba &le; 25 kWh): Target SOC <strong>60 %</strong> — vyvážení úspory a bezpečnosti.</li>
+                <li><strong>Sunny</strong> (výroba &gt; 25 kWh): Target SOC <strong>50 %</strong> — uvolnění kapacity pro solární zisky.</li>
+                <li><strong>Reality Check (11:00):</strong> Pokud reálná výroba do 11:00 nedosahuje ani <strong>20 % plánu</strong>, systém ignoruje forecast a okamžitě vynutí režim <strong>Panic</strong>.</li>
+              </ul>
+            </div>
+
+            <!-- 2. Logika nákupu -->
+            <div class="card tech-card">
+              <h3><span class="tech-num">2</span> Logika nákupu (Time-to-Target)</h3>
+              <ul class="tech-list">
+                <li><strong>Výpočet deficitu:</strong> Algoritmus spočítá chybějící energii v kWh a vybere přesný počet nejlevnějších 15minutových nabíjecích slotů OTE.</li>
+                <li><strong>Ranní a večerní booster:</strong> Před spotovou špičkou včas částečně dobije baterii ze sítě dle spotřeby domu, pokud hrozí vybití před výrobou či levným oknem.</li>
+                <li><strong>Bridge Logika (Přežití) + Battery Freeze</strong> <em>(rozšířená verze)</em>: Při vzdálených levných slotech a poklesu pod 20 % aktivuje přemostění. Je-li baterie pod bezpečnou rezervou a spotová cena <strong>&lt; 4 Kč</strong>, měnič pozastaví vybíjení baterie a dům napájí ze sítě.</li>
+              </ul>
+            </div>
+
+            <!-- 3. Logika prodeje -->
+            <div class="card tech-card">
+              <h3><span class="tech-num">3</span> Logika prodeje (Trading)</h3>
+              <ul class="tech-list">
+                <li><strong>Standardní prodej:</strong> Prodává přebytek nad „Chytrou rezervu“ (potřeba domu do 7:00 ráno), pokud cena pokryje nákupní náklady, amortizaci a minimální zisk (výchozí od 3 Kč, plně parametrizovatelné).</li>
+                <li><strong>Agresivní prodej:</strong> Při extrémní ceně na burze (<strong>limit + 5 Kč</strong>) prodá energii z baterie až do hranice <strong>20 % SOC</strong>.</li>
+                <li><strong>Sluneční past (export z FVE, ne z baterie):</strong> Ráno (<strong>5–11 h</strong>) prodává drahou ranní výrobu a dobíjí v poledním útlumu; večer (<strong>15–22 h</strong>) při plné baterii a jasném zítřku uvolní kapacitu do večerní špičky.</li>
+              </ul>
+            </div>
+
+            <!-- 4. Ochrana a vytěžování -->
+            <div class="card tech-card">
+              <h3><span class="tech-num">4</span> Ochrana, údržba a vytěžování</h3>
+              <ul class="tech-list">
+                <li><strong>Záporné ceny:</strong> Pod <strong>0 Kč</strong> okamžitý stop prodeje. Pod <strong>-2,5 Kč</strong> aktivace režimu <strong>GOLD</strong> (vynucené nabíjení pro zisk z odběru).</li>
+                <li><strong>Údržba článků (14–17 dní):</strong> Vynutí nabití na 100 % pro kalibraci BMS (17. den kritický limit až 5 Kč). Nad <strong>85 % SOC</strong> nabití vždy dorazí do 100 %. <strong>Finisher (&gt; 98,5 % SOC):</strong> přepne do <span class="tech-code">MAINTENANCE_FINISH</span> a drží Grid Charge pro vybalancování BMS.</li>
+                <li><strong>Oťukávač bojlerů</strong> <em>(rozšířená)</em>: Testuje 3 kW spirálu; při odběru z gridu <strong>&gt; 500 W</strong> vypne a aktivuje 15min cooldown.</li>
+                <li><strong>Prioritní spotřeba při záporných cenách</strong> <em>(rozšířená)</em>: Pod cca -2,5 Kč spíná prioritní zátěže (bazén, EV, bojlery) vč. možného omezení výroby FVE pro čistý nákup ze sítě.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 5. Manuální ovládání + poznámka k BMS -->
+          <div class="card tech-footer-card">
+            <h3 style="font-size: 1.05rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+              <span class="tech-num">5</span> Manuální ovládání a zámky
+            </h3>
+            <p style="font-size: 0.91rem; color: var(--text-secondary);">
+              <strong>Touch-Lock (12 h):</strong> Jakákoliv ruční změna SOC nebo cenového limitu na dashboardu rozsvítí oranžovou kontrolku a na 12 hodin odstaví automatiku. <strong>Auto-Resume:</strong> Po vypršení času (nebo kliknutím na oranžový čip) se EMS tiše vrátí k plné automatizaci.
+            </p>
+            <div class="tech-note">
+              <strong>Technická poznámka:</strong> Veškerá logika nákupu počítá s parametrizovaným nabíjecím výkonem střídače. Pokud vaše BMS nebo nízká teplota baterie nabíjecí výkon omezí, systém nemusí stihnout dosáhnout cílového SOC v naplánovaných 15minutových oknech.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. UKÁZKY Z APLIKACE (4 KARTY + PŘIPRAVENÉ BOXY PRO SCREENSHOTY)
+         ====================================================================== -->
+    <section id="ukazky" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Ukázky z aplikace</span>
+          <h2 class="section-title">Přehledné ovládání v Home Assistantu</h2>
+          <p class="section-subtitle">
+            Vše důležité máte přehledně v mobilu i na počítači. Do připravených rámečků níže stačí po stažení webu doplnit vaše reálné screenshoty z Home Assistanta.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <!-- Ukázka 1: ovladani.png -->
+          <article class="card showcase-card">
+            <div class="showcase-media">
+              <span class="file-badge">ovladani.png</span>
+              <!-- <img src="ovladani.png" alt="Ovládání VYKY EMS 2.0 na 2 tlačítka a 4 posuvníky" style="width:100%; border-radius:10px;" /> -->
+              <svg viewBox="0 0 420 225" width="100%" aria-label="Náhled ovládacího panelu">
+                <rect width="420" height="225" rx="12" fill="#0d1424" />
+                <text x="18" y="28" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">OVLÁDÁNÍ AUTOMATU • 2 TLAČÍTKA &amp; 4 POSUVNÍKY</text>
+
+                <!-- 2 tlačítka ON/OFF -->
+                <rect x="18" y="42" width="184" height="44" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5" />
+                <circle cx="38" cy="64" r="6.5" fill="#10b981" />
+                <text x="53" y="61" fill="#f8fafc" font-size="12" font-weight="700" font-family="Inter, sans-serif">Nákup na spotu</text>
+                <text x="53" y="76" fill="#6ee7b7" font-size="9.5" font-family="Inter, sans-serif">ON • AUTOMAT AKTIVNÍ</text>
+
+                <rect x="218" y="42" width="184" height="44" rx="10" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5" />
+                <circle cx="238" cy="64" r="6.5" fill="#3b82f6" />
+                <text x="253" y="61" fill="#f8fafc" font-size="12" font-weight="700" font-family="Inter, sans-serif">Prodej na spotu</text>
+                <text x="253" y="76" fill="#93c5fd" font-size="9.5" font-family="Inter, sans-serif">ON • AUTOMAT AKTIVNÍ</text>
+
+                <!-- 4 posuvníky -->
+                <text x="18" y="112" fill="#cbd5e1" font-size="10" font-family="Inter, sans-serif">SOC pro nákup (60 %)</text>
+                <rect x="18" y="120" width="182" height="6" rx="3" fill="#1e293b" />
+                <rect x="18" y="120" width="110" height="6" rx="3" fill="#10b981" />
+                <circle cx="128" cy="123" r="7" fill="#f8fafc" stroke="#10b981" stroke-width="2" />
+
+                <text x="218" y="112" fill="#cbd5e1" font-size="10" font-family="Inter, sans-serif">Cenový strop nákupu (1,80 Kč)</text>
+                <rect x="218" y="120" width="182" height="6" rx="3" fill="#1e293b" />
+                <rect x="218" y="120" width="76" height="6" rx="3" fill="#3b82f6" />
+                <circle cx="294" cy="123" r="7" fill="#f8fafc" stroke="#3b82f6" stroke-width="2" />
+
+                <text x="18" y="158" fill="#cbd5e1" font-size="10" font-family="Inter, sans-serif">SOC pro prodej (35 %)</text>
+                <rect x="18" y="166" width="182" height="6" rx="3" fill="#1e293b" />
+                <rect x="18" y="166" width="66" height="6" rx="3" fill="#f59e0b" />
+                <circle cx="84" cy="169" r="7" fill="#f8fafc" stroke="#f59e0b" stroke-width="2" />
+
+                <text x="218" y="158" fill="#cbd5e1" font-size="10" font-family="Inter, sans-serif">Limit ceny prodeje (3,50 Kč)</text>
+                <rect x="218" y="166" width="182" height="6" rx="3" fill="#1e293b" />
+                <rect x="218" y="166" width="132" height="6" rx="3" fill="#8b5cf6" />
+                <circle cx="350" cy="169" r="7" fill="#f8fafc" stroke="#8b5cf6" stroke-width="2" />
+
+                <!-- Touch-Lock lišta -->
+                <rect x="18" y="191" width="384" height="22" rx="6" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)" />
+                <circle cx="31" cy="202" r="4" fill="#fb923c" />
+                <text x="42" y="205.5" fill="#fde68a" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Ruční posun = Touch-Lock (12h manuální režim), pak Auto-Resume</text>
+              </svg>
+            </div>
+            <div class="showcase-body">
+              <h3>Ovládání na 2 tlačítka a 4 posuvníky</h3>
+              <p>
+                ON/OFF pro nákup a prodej, k tomu jen hladina SOC a cenový strop. Jakýkoliv ruční zásah aktivuje 12hodinový zámek, aby vás automat nepřetlačoval.
+              </p>
+            </div>
+          </article>
+
+          <!-- Ukázka 2: kriz.png -->
+          <article class="card showcase-card">
+            <div class="showcase-media">
+              <span class="file-badge">kriz.png</span>
+              <!-- <img src="kriz.png" alt="Energetický kříž Sunsynk Power Flow v Home Assistantu" style="width:100%; border-radius:10px;" /> -->
+              <svg viewBox="0 0 420 225" width="100%" aria-label="Náhled karty Sunsynk Power Flow">
+                <rect width="420" height="225" rx="12" fill="#0d1424" />
+                <!-- Spojnice -->
+                <line x1="210" y1="64" x2="210" y2="162" stroke="#1e293b" stroke-width="3.5" />
+                <line x1="94" y1="113" x2="326" y2="113" stroke="#1e293b" stroke-width="3.5" />
+                <!-- Kuličky proudění -->
+                <circle cx="210" cy="76" r="3.5" fill="#fbbf24" class="dot-a" />
+                <circle cx="210" cy="88" r="3.5" fill="#fbbf24" class="dot-b" />
+                <circle cx="256" cy="113" r="3.5" fill="#38bdf8" class="dot-b" />
+                <circle cx="278" cy="113" r="3.5" fill="#38bdf8" class="dot-c" />
+                <circle cx="210" cy="144" r="3.5" fill="#10b981" class="dot-c" />
+
+                <!-- Slunce -->
+                <circle cx="210" cy="38" r="25" fill="#111827" stroke="#f59e0b" stroke-width="2.2" />
+                <text x="210" y="36" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="800" font-family="Inter, sans-serif">5,6 kW</text>
+                <text x="210" y="49" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">SLUNCE</text>
+
+                <!-- Baterie -->
+                <circle cx="210" cy="187" r="25" fill="#111827" stroke="#10b981" stroke-width="2.2" />
+                <text x="210" y="185" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800" font-family="Inter, sans-serif">82 %</text>
+                <text x="210" y="198" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">BATERIE</text>
+
+                <!-- Síť -->
+                <circle cx="68" cy="113" r="25" fill="#111827" stroke="#8b5cf6" stroke-width="2.2" />
+                <text x="68" y="111" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800" font-family="Inter, sans-serif">0 W</text>
+                <text x="68" y="124" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">SÍŤ</text>
+
+                <!-- Dům -->
+                <circle cx="352" cy="113" r="25" fill="#111827" stroke="#3b82f6" stroke-width="2.2" />
+                <text x="352" y="111" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="800" font-family="Inter, sans-serif">2,2 kW</text>
+                <text x="352" y="124" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">DŮM</text>
+
+                <!-- Střídač -->
+                <rect x="182" y="95" width="56" height="36" rx="9" fill="#111827" stroke="#64748b" stroke-width="1.5" />
+                <text x="210" y="116" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="700" font-family="Inter, sans-serif">STŘÍDAČ</text>
+              </svg>
+            </div>
+            <div class="showcase-body">
+              <h3>Energetický kříž (Sunsynk Power Flow)</h3>
+              <p>
+                Živý rentgen vašeho domu. Animované kuličky proudění mezi Sluncem, Baterií, Domem a Sítí na první pohled ukážou, jestli jedete zdarma, nakupujete levně nebo právě prodáváte.
+              </p>
+            </div>
+          </article>
+
+          <!-- Ukázka 3: sankey.png -->
+          <article class="card showcase-card">
+            <div class="showcase-media">
+              <span class="file-badge">sankey.png</span>
+              <!-- <img src="sankey.png" alt="Energetická řeka 2vteřinový Sankey diagram" style="width:100%; border-radius:10px;" /> -->
+              <svg viewBox="0 0 420 225" width="100%" aria-label="Náhled 2vteřinového Sankey diagramu">
+                <rect width="420" height="225" rx="12" fill="#0d1424" />
+                <text x="18" y="28" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">ENERGETICKÁ ŘEKA • 2VTEŘINOVÝ SANKEY DIAGRAM</text>
+
+                <!-- Zdroje vlevo -->
+                <rect x="18" y="48" width="12" height="106" rx="3" fill="#f59e0b" />
+                <text x="36" y="96" fill="#fef3c7" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">FVE</text>
+                <text x="36" y="111" fill="#fbbf24" font-size="9.5" font-family="Inter, sans-serif">6,2 kW</text>
+
+                <rect x="18" y="166" width="12" height="34" rx="3" fill="#10b981" />
+                <text x="36" y="187" fill="#6ee7b7" font-size="9.5" font-family="Inter, sans-serif">Baterie</text>
+
+                <!-- Proudy -->
+                <path d="M 84 68 C 172 68, 224 60, 306 60" fill="none" stroke="#10b981" stroke-opacity="0.45" stroke-width="26" />
+                <path d="M 84 102 C 172 102, 224 114, 306 114" fill="none" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="20" />
+                <path d="M 84 132 C 172 132, 224 156, 306 156" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="14" />
+                <path d="M 84 182 C 172 182, 224 190, 306 190" fill="none" stroke="#8b5cf6" stroke-opacity="0.45" stroke-width="10" />
+
+                <!-- Cíle vpravo -->
+                <rect x="306" y="47" width="10" height="26" rx="2" fill="#10b981" />
+                <text x="322" y="63" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Baterie 3,1 kW</text>
+
+                <rect x="306" y="104" width="10" height="20" rx="2" fill="#3b82f6" />
+                <text x="322" y="118" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Bojler 2,0 kW</text>
+
+                <rect x="306" y="149" width="10" height="14" rx="2" fill="#f59e0b" />
+                <text x="322" y="160" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Dům 0,8 kW</text>
+
+                <rect x="306" y="185" width="10" height="10" rx="2" fill="#8b5cf6" />
+                <text x="322" y="194" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Ostatní 0,3 kW</text>
+              </svg>
+            </div>
+            <div class="showcase-body">
+              <h3>Energetická řeka (2vteřinový Sankey diagram)</h3>
+              <p>
+                Šířka proudu odpovídá reálnému výkonu a data se aktualizují každé 2 vteřiny. Okamžitě vidíte reakci na zapnutý spotřebič i precizní práci Oťukávače bojlerů.
+              </p>
+            </div>
+          </article>
+
+          <!-- Ukázka 4: energie.png -->
+          <article class="card showcase-card">
+            <div class="showcase-media">
+              <span class="file-badge">energie.png</span>
+              <!-- <img src="energie.png" alt="Panel Energie v Home Assistantu – denní bilance a úspory" style="width:100%; border-radius:10px;" /> -->
+              <svg viewBox="0 0 420 225" width="100%" aria-label="Náhled Panelu Energie">
+                <rect width="420" height="225" rx="12" fill="#0d1424" />
+                <text x="18" y="28" fill="#94a3b8" font-size="10.5" font-weight="700" font-family="Inter, sans-serif">PANEL ENERGIE • DIGITÁLNÍ ÚČETNÍ DOMU</text>
+
+                <!-- Sloupcový graf -->
+                <line x1="18" y1="164" x2="254" y2="164" stroke="#1e293b" stroke-width="1.5" />
+                <rect x="26" y="142" width="16" height="22" rx="3" fill="#3b82f6" />
+                <rect x="50" y="126" width="16" height="38" rx="3" fill="#f59e0b" />
+                <rect x="74" y="98" width="16" height="66" rx="3" fill="#f59e0b" />
+                <rect x="98" y="68" width="16" height="96" rx="3" fill="#f59e0b" />
+                <rect x="122" y="54" width="16" height="110" rx="3" fill="#fb923c" />
+                <rect x="146" y="66" width="16" height="98" rx="3" fill="#f59e0b" />
+                <rect x="170" y="92" width="16" height="72" rx="3" fill="#f59e0b" />
+                <rect x="194" y="122" width="16" height="42" rx="3" fill="#10b981" />
+                <rect x="218" y="138" width="16" height="26" rx="3" fill="#10b981" />
+                <text x="26" y="180" fill="#64748b" font-size="9" font-family="Inter, sans-serif">06:00</text>
+                <text x="118" y="180" fill="#64748b" font-size="9" font-family="Inter, sans-serif">12:00</text>
+                <text x="208" y="180" fill="#64748b" font-size="9" font-family="Inter, sans-serif">20:00</text>
+
+                <!-- Kruh soběstačnosti -->
+                <circle cx="336" cy="110" r="45" fill="none" stroke="#1e293b" stroke-width="10" />
+                <circle cx="336" cy="110" r="45" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="246 283" stroke-linecap="round" transform="rotate(-90 336 110)" />
+                <text x="336" y="108" text-anchor="middle" fill="#f8fafc" font-size="19" font-weight="800" font-family="Inter, sans-serif">87 %</text>
+                <text x="336" y="124" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">SOBĚSTAČNOST</text>
+
+                <!-- Spodní bilance -->
+                <rect x="18" y="193" width="384" height="22" rx="6" fill="rgba(16,185,129,0.12)" />
+                <text x="30" y="207.5" fill="#6ee7b7" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Výroba: 35,4 kWh   •   Nákup: 1,9 kWh   •   Denní úspora: +192 Kč</text>
+              </svg>
+            </div>
+            <div class="showcase-body">
+              <h3>Panel Energie (Digitální účetní)</h3>
+              <p>
+                Denní, měsíční i roční bilance výroby, spotřeby, soběstačnosti a úspor přímo v korunách. Černé na bílém vidíte, jak se investice do FVE vrací.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. CENÍK (3 KARTY + INFORMAČNÍ PRUH)
+         ====================================================================== -->
+    <section id="cenik" class="section">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Transparentní ceník</span>
+          <h2 class="section-title">Jednorázová cena, žádné měsíční paušály</h2>
+          <p class="section-subtitle">
+            Zaplatíte jednou a systém je navždy váš. Žádné předplatné ani skryté poplatky za provoz.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Karta 1: Základní cena -->
+          <article class="card price-card">
+            <h3 class="price-name">Základní cena</h3>
+            <p class="price-desc">Samostatná aplikace včetně instalace na váš vlastní server.</p>
+            <div class="price-amount">
+              <span class="price-value">3 000 Kč</span>
+              <span class="price-period">jednorázově</span>
+            </div>
+            <a href="#kontakt" class="btn btn-secondary">Objednat základ</a>
+            <ul class="price-features">
+              <li><span class="icon-check">✓</span> Strategické režimy dle počasí (Solcast)</li>
+              <li><span class="icon-check">✓</span> Logika nákupu a prodeje na spotu</li>
+              <li><span class="icon-check">✓</span> Ochrana baterie a údržba článků</li>
+              <li><span class="icon-check">✓</span> Manuální ovládání (12h Touch-Lock)</li>
+              <li><span class="icon-check">✓</span> Inteligentní 15min plánovač</li>
+              <li class="muted divider"><span class="icon-cross">✕</span> Bez individuálního přizpůsobení</li>
+              <li class="muted"><span class="icon-cross">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+            </ul>
+          </article>
+
+          <!-- Karta 2: Rozšířená cena (Zvýrazněná) -->
+          <article class="card price-card featured">
+            <span class="featured-badge">Doporučeno pro maximum úspor</span>
+            <h3 class="price-name">Rozšířená cena</h3>
+            <p class="price-desc">Řešení na míru pro tepelná čerpadla, bojlery, bazény a EV.</p>
+            <div class="price-amount">
+              <span class="price-value">Individuálně</span>
+            </div>
+            <a href="#kontakt" class="btn btn-primary">Poptat řešení na míru</a>
+            <ul class="price-features">
+              <li><span class="icon-check">✓</span> <strong>Vše ze základní ceny</strong></li>
+              <li><span class="icon-check">✓</span> Prioritní spotřeba při záporných cenách</li>
+              <li><span class="icon-check">✓</span> Bridge Logika (ochrana TČ + Battery Freeze)</li>
+              <li><span class="icon-check">✓</span> Oťukávač bojlerů</li>
+              <li><span class="icon-check">✓</span> Individuální přizpůsobení vašemu domu</li>
+              <li class="muted divider"><span class="icon-cross">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+            </ul>
+          </article>
+
+          <!-- Karta 3: Server mini -->
+          <article class="card price-card">
+            <h3 class="price-name">Server mini</h3>
+            <p class="price-desc">Pokud nemáte vlastní server – základní úsporný server pro řízení FVE v domácnosti či firmě.</p>
+            <div class="price-amount">
+              <span class="price-value">4 000 Kč</span>
+              <span class="price-period">jednorázově</span>
+            </div>
+            <a href="#kontakt" class="btn btn-secondary">Objednat se serverem</a>
+            <ul class="price-features">
+              <li><span class="icon-check">✓</span> Spotřeba jen 3 W v zátěži</li>
+              <li><span class="icon-check">✓</span> Neomezené přizpůsobení v Home Assistantu</li>
+              <li><span class="icon-check">✓</span> Připraveno k okamžitému zapojení</li>
+              <li class="muted divider"><span class="icon-cross">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Informační pruh pod ceníkem -->
+        <div class="pricing-banner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <p>
+            <strong>Máte vlastní Home Assistant?</strong> Platíte jen <strong>3 000 Kč</strong>. Nemáte hardware? Kompletní řešení (<strong>Server mini + Software vč. instalace</strong>) vyjde na <strong>7 000 Kč jednorázově</strong> – navždy bez měsíčních paušálů.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. ČASTO SE NÁS PTÁTE (FAQ AKORDEON)
+         ====================================================================== -->
+    <section id="faq" class="section section-alt">
+      <div class="container">
+        <div class="section-header center">
+          <span class="eyebrow">Často se nás ptáte</span>
+          <h2 class="section-title">Odpovědi na nejčastější obavy</h2>
+        </div>
+
+        <div class="faq-wrap">
+          <!-- FAQ 1 -->
+          <div class="card faq-item" data-open="true">
+            <button class="faq-trigger" type="button" aria-expanded="true">
+              <span>Nepřijdu kvůli vašemu systému o záruku na střídač?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p>
+                  <strong>Ne, v žádném případě.</strong> VYKY EMS 2.0 se střídačem pouze standardně komunikuje a posílá mu provozní pokyny pro nákup a prodej. Nijak nezasahujeme do firmwaru ani vnitřního nastavení střídače — je to totéž, jako byste režimy přepínali v originální aplikaci.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="card faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Musím u toho sedět a všechno hlídat?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p>
+                  Vůbec ne. Celý systém funguje v režimu „nastav a zapomeň“. Každých 15 minut sám vyhodnotí burzu OTE i předpověď Solcast a udělá nejlepší rozhodnutí za vás.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="card faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Co se stane, když vypadne internet?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p>
+                  Systém bezpečně přepne střídač do standardního režimu, dokud se připojení neobnoví. Domácnost tak nikdy nezůstane bez energie a střídač běží bezpečně dál.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="card faq-item" data-open="false">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Funguje to i se staršími bateriemi?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="faq-inner">
+                <p>
+                  Ano, pokud baterie spolupracuje s podporovaným střídačem <strong>Deye, Solax nebo GoodWe</strong>. Díky pravidelné automatické údržbě a balancování článků každých 14–17 dní navíc systém prodlužuje jejich životnost.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8. ZÁVĚREČNÉ CTA & KONTAKT
+         ====================================================================== -->
+    <section id="kontakt" class="section">
+      <div class="container">
+        <div class="cta-panel">
+          <span class="eyebrow" style="justify-content: center;">Nezávazná konzultace</span>
+          <h2>Přestaňte dotovat energetiky. Nechte svou FVE vydělávat.</h2>
+          <p>
+            Napište nebo zavolejte. Probereme váš střídač, baterii i možnosti zapojení a navrhneme nejvýhodnější řešení pro váš dům.
+          </p>
+
+          <div class="contact-buttons">
+            <a href="tel:+420774996629" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              774 996 629
+            </a>
+            <a href="mailto:vyky81@gmail.com?subject=Popt%C3%A1vka%20VYKY%20EMS%202.0" class="btn btn-secondary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              vyky81@gmail.com
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       PATIČKA
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>VYKY EMS 2.0 – Inteligentní Nexus | Česká republika</p>
+      <div class="footer-links">
+        <a href="#pilire">Pilíře</a>
+        <a href="#jak-to-funguje">Jak to funguje</a>
+        <a href="#ukazky">Ukázky</a>
+        <a href="#cenik">Ceník</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JS — ZÁLOŽKY, AKORDEON A MOBILNÍ MENU
+       ======================================================================== -->
+  <script>
+    (function () {
+      // 1. Přepínač záložek (Pro laiky vs. Technická specifikace)
+      const btnLaik = document.getElementById('btn-laik');
+      const btnTech = document.getElementById('btn-tech');
+      const panelLaik = document.getElementById('panel-laik');
+      const panelTech = document.getElementById('panel-tech');
+
+      function setTab(mode) {
+        const isLaik = mode === 'laik';
+        btnLaik.classList.toggle('active', isLaik);
+        btnTech.classList.toggle('active', !isLaik);
+        btnLaik.setAttribute('aria-selected', String(isLaik));
+        btnTech.setAttribute('aria-selected', String(!isLaik));
+        panelLaik.classList.toggle('active', isLaik);
+        panelTech.classList.toggle('active', !isLaik);
+      }
+
+      btnLaik.addEventListener('click', () => setTab('laik'));
+      btnTech.addEventListener('click', () => setTab('tech'));
+
+      // 2. Interaktivní FAQ akordeon
+      const faqItems = document.querySelectorAll('.faq-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', String(!isOpen));
+          trigger.setAttribute('aria-expanded', String(!isOpen));
+        });
+      });
+
+      // 3. Mobilní navigace
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const mobileLinks = document.querySelectorAll('.mobile-link');
+
+      mobileToggle.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.toggle('open');
+        mobileToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      mobileLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.remove('open');
+          mobileToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
