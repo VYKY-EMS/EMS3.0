@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VYKY EMS – Dokumentace systému řízení energie</title>
+  <meta name="description" content="Kompletní technická a uživatelská dokumentace systému VYKY EMS (Systém řízení energie) v Home Assistantu a Node-RED." />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — HOME ASSISTANT OBSIDIAN DARK
+       ========================================================================== */
+    :root {
+      --bg-base: #090c12;
+      --bg-elevated: #0d111a;
+      --bg-card: #121722;
+      --bg-card-hover: #171e2d;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.14);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+
+      /* Akcenty */
+      --cyan: #00e5ff;
+      --cyan-border: rgba(0, 229, 255, 0.36);
+      --cyan-glow: 0 0 26px -6px rgba(0, 229, 255, 0.36);
+
+      --amber: #f59e0b;
+      --amber-border: rgba(245, 158, 11, 0.36);
+
+      --emerald: #10b981;
+      --emerald-border: rgba(16, 185, 129, 0.36);
+
+      --purple: #a855f7;
+      --purple-border: rgba(168, 85, 247, 0.36);
+
+      --rose: #f43f5e;
+      --rose-border: rgba(244, 63, 94, 0.36);
+
+      --radius-card: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 14px 34px -14px rgba(0, 0, 0, 0.72);
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-h: 68px;
+    }
+
+    /* ==========================================================================
+       2. RESET & ZÁKLAD
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.64;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    code, .code-tag {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       3. STICKY HORNÍ HLAVIČKA S VYHLEDÁVÁNÍM
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: var(--header-h);
+      background: rgba(9, 12, 18, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(18, 23, 34, 0.96));
+      border: 1px solid var(--cyan-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px -4px rgba(0, 229, 255, 0.45);
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+
+    .brand-dot {
+      color: var(--cyan);
+      margin: 0 4px;
+    }
+
+    .brand-doc {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Live search */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 440px;
+      min-width: 210px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 36px 9px 38px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-medium);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: rgba(0, 229, 255, 0.2);
+      color: var(--cyan);
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-medium);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      border-color: var(--cyan-border);
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       4. MOBILNÍ HORIZONTÁLNÍ PILL NAVIGACE
+       ========================================================================== */
+    .mobile-toc {
+      display: none;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 100;
+      background: rgba(13, 17, 26, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+
+    .mobile-toc::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .mobile-pill.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       5. HLAVNÍ ROZVRŽENÍ (SIDEBAR + OBSAH)
+       ========================================================================== */
+    .layout {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 32px 20px 72px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Desktop sticky sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-left: 3px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .toc-link:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+    }
+
+    .toc-link.active {
+      background: rgba(0, 229, 255, 0.1);
+      border-left-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.75;
+      min-width: 18px;
+    }
+
+    /* ==========================================================================
+       6. HLAVNÍ OBSAH & KOMPONENTY
+       ========================================================================== */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+      min-width: 0;
+    }
+
+    .doc-hero {
+      padding: 28px 28px;
+      background:
+        radial-gradient(ellipse 60% 80% at 90% 10%, rgba(0, 229, 255, 0.12), transparent 65%),
+        radial-gradient(ellipse 50% 60% at 10% 95%, rgba(16, 185, 129, 0.1), transparent 65%),
+        var(--bg-card);
+      border: 1px solid var(--cyan-border);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card), var(--cyan-glow);
+    }
+
+    .doc-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .doc-hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .doc-hero p {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .doc-section {
+      scroll-margin-top: calc(var(--header-h) + 28px);
+    }
+
+    .sec-head {
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .k-cyan { color: var(--cyan); }
+    .k-amber { color: var(--amber); }
+    .k-emerald { color: var(--emerald); }
+    .k-purple { color: var(--purple); }
+    .k-rose { color: var(--rose); }
+
+    .sec-head h2 {
+      font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    /* Karty */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--border-medium);
+      background: var(--bg-card-hover);
+    }
+
+    .doc-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .doc-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .doc-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .doc-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .doc-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .doc-list strong {
+      color: #ffffff;
+    }
+
+    /* Zvýrazněné boxy s levým zářícím pruhem */
+    .highlight-card {
+      padding: 22px 24px;
+      border-radius: var(--radius-card);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hl-cyan {
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.13) 0%, rgba(18, 23, 34, 0.97) 48%);
+      border: 1px solid var(--cyan-border);
+      border-left: 4px solid var(--cyan);
+      box-shadow: var(--shadow-card), var(--cyan-glow);
+    }
+
+    .hl-amber {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(18, 23, 34, 0.97) 48%);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+    }
+
+    .hl-emerald {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0%, rgba(18, 23, 34, 0.97) 48%);
+      border: 1px solid var(--emerald-border);
+      border-left: 4px solid var(--emerald);
+    }
+
+    .highlight-card h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .highlight-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Štítky a badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .b-cyan { background: rgba(0, 229, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan-border); }
+    .b-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid var(--emerald-border); }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid var(--amber-border); }
+    .b-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid var(--purple-border); }
+    .b-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid var(--rose-border); }
+    .b-slate { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.28); }
+
+    /* Tabulky */
+    .table-wrap {
+      margin-top: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow-x: auto;
+      box-shadow: var(--shadow-card);
+    }
+
+    .table-title {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 0.87rem;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: rgba(9, 12, 18, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .prio-cell {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    /* Vyhledávání — stavy */
+    .is-hidden {
+      display: none !important;
+    }
+
+    .search-match {
+      border-color: var(--cyan-border) !important;
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.25), var(--shadow-card) !important;
+    }
+
+    .no-results {
+      display: none;
+      padding: 36px 24px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-card);
+      color: var(--text-secondary);
+    }
+
+    .no-results.visible {
+      display: block;
+    }
+
+    /* Patička */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #06080d;
+      padding: 28px 20px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       7. RESPONZIVITA
+       ========================================================================== */
+    @media (max-width: 1060px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-top: 22px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-toc {
+        display: flex;
+      }
+
+      .doc-section {
+        scroll-margin-top: calc(var(--header-h) + 64px);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-inner {
+        gap: 10px;
+      }
+
+      .search-wrap {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+
+      .doc-hero {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HORNÍ HLAVIČKA
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="VYKY EMS Dokumentace">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+            <polygon points="14,2 24,8 24,20 14,26 4,20 4,8" fill="#090c12" stroke="#00e5ff" stroke-width="2" />
+            <polyline points="8,14 11,14 13,9.5 15.5,18.5 17.5,14 20,14" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-name">
+          VYKY EMS<span class="brand-dot">•</span><span class="brand-doc">Dokumentace</span>
+        </span>
+      </a>
+
+      <div class="search-wrap" role="search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input id="doc-search" class="search-input" type="search" placeholder="Hledat v dokumentaci (např. Peak Shield, Afriso, 21 dní, VPN)…" aria-label="Hledat v dokumentaci" />
+        <button id="search-clear" class="search-clear" type="button" aria-label="Vymazat hledání">&times;</button>
+      </div>
+
+      <a href="index.html" class="btn-back">← Zpět na hlavní web</a>
+    </div>
+  </header>
+
+  <!-- MOBILNÍ HORIZONTÁLNÍ NAVIGACE -->
+  <nav class="mobile-toc" aria-label="Rychlá navigace sekcemi">
+    <a href="#architektura" class="mobile-pill active" data-sec="architektura">1. Architektura</a>
+    <a href="#jadro-ems" class="mobile-pill" data-sec="jadro-ems">2. Jádro EMS</a>
+    <a href="#konfigurace" class="mobile-pill" data-sec="konfigurace">3. Konfigurace</a>
+    <a href="#kotelna" class="mobile-pill" data-sec="kotelna">4. Kotelna &amp; AKU</a>
+    <a href="#kaskada" class="mobile-pill" data-sec="kaskada">5. Kaskáda V5.0</a>
+    <a href="#automatizace" class="mobile-pill" data-sec="automatizace">6. Automatizace</a>
+    <a href="#lokator-brana" class="mobile-pill" data-sec="lokator-brana">7. Lokátor &amp; Brána</a>
+  </nav>
+
+  <!-- ========================================================================
+       HLAVNÍ OBSAH S LEVÝM SIDEBAREM
+       ======================================================================== -->
+  <div id="top" class="layout">
+
+    <!-- DESKTOP STICKY SIDEBAR -->
+    <aside class="sidebar" aria-label="Obsah dokumentace">
+      <div class="sidebar-label">Obsah dokumentace</div>
+      <ul class="toc-list">
+        <li><a href="#architektura" class="toc-link active" data-sec="architektura"><span class="toc-num">01</span> Architektura &amp; Online reakce</a></li>
+        <li><a href="#jadro-ems" class="toc-link" data-sec="jadro-ems"><span class="toc-num">02</span> Jádro systému EMS</a></li>
+        <li><a href="#konfigurace" class="toc-link" data-sec="konfigurace"><span class="toc-num">03</span> Slovníček konfigurace</a></li>
+        <li><a href="#kotelna" class="toc-link" data-sec="kotelna"><span class="toc-num">04</span> Kotelna, AKU &amp; Vytápění</a></li>
+        <li><a href="#kaskada" class="toc-link" data-sec="kaskada"><span class="toc-num">05</span> Chytrá kaskáda V5.0</a></li>
+        <li><a href="#automatizace" class="toc-link" data-sec="automatizace"><span class="toc-num">06</span> Semafor, Klima &amp; Hlídač</a></li>
+        <li><a href="#lokator-brana" class="toc-link" data-sec="lokator-brana"><span class="toc-num">07</span> Rodinný lokátor &amp; Brána</a></li>
+      </ul>
+    </aside>
+
+    <!-- HLAVNÍ TEXT -->
+    <main class="content">
+
+      <!-- ÚVODNÍ KARTA -->
+      <section class="doc-hero">
+        <span class="doc-hero-badge">Technická &amp; uživatelská dokumentace</span>
+        <h1>VYKY EMS – Dokumentace systému řízení energie</h1>
+        <p>
+          Kompletní popis logiky, prahových hodnot, priorit a rozšiřujících modulů systému <strong>VYKY EMS (Systém řízení energie)</strong> běžícího lokálně na domácím serveru s platformou <strong>Home Assistant</strong> a <strong>Node-RED</strong>.
+        </p>
+      </section>
+
+      <!-- ZPRÁVA PŘI PRÁZDNÉM VYHLEDÁVÁNÍ -->
+      <div id="no-results" class="no-results">
+        Pro hledaný výraz nebyla nalezena žádná shoda. Zkuste jiný klíčový pojem nebo vymažte filtr.
+      </div>
+
+      <!-- ====================================================================
+           1. ARCHITEKTURA & ONLINE REAKCE
+           ==================================================================== -->
+      <section id="architektura" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-cyan">01 • Základní principy</span>
+          <h2>Architektura &amp; Online reakce</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="doc-card filterable">
+            <h3>Lokální běh bez cloudu</h3>
+            <p>
+              Celý <strong>VYKY EMS</strong> běží přímo na <strong>domácím serveru</strong> (Home Assistant + Node-RED). Komunikace se střídačem probíhá lokálně, takže základní řízení a bezpečnostní limity fungují i při dočasném výpadku internetu.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Plánování + Online reakce</h3>
+            <p>
+              Jádro pravidelně přepočítává dlouhodobou strategii dle burzy OTE a předpovědi počasí, ale <strong>okamžitě online reaguje</strong> na jakýkoliv ruční zápis uživatele (posuvníky, přepínače, 12h zámek) i změny stavů v domě.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Čistá spotřeba domu (7 dní)</h3>
+            <p>
+              Šablonové senzory z <code>configuration.yaml</code> berou 7denní hrubou spotřebu z měniče a odečítají energii spotřebovanou na vytěžování přebytků (<code>history_stats</code> doby běhu):
+            </p>
+            <ul class="doc-list tabular">
+              <li><strong>Spirála 1:</strong> 3,7 kW &nbsp;|&nbsp; <strong>Spirála 2:</strong> 3,0 kW</li>
+              <li><strong>Spirála 3:</strong> 6,0 kW &nbsp;|&nbsp; <strong>Bojler:</strong> 3,0 kW</li>
+              <li>Vydělením <strong>7</strong> vzniká čistý denní průměr domu, který nezkresluje výpočty EMS.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2. JÁDRO SYSTÉMU EMS
+           ==================================================================== -->
+      <section id="jadro-ems" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-cyan">02 • Výpočty, Arbitr a výkonná vrstva</span>
+          <h2>Jádro systému EMS</h2>
+        </div>
+
+        <!-- 6 vstupních a výpočetních modulů -->
+        <div class="grid-2">
+          <article class="doc-card filterable">
+            <h3><span class="badge b-amber">A</span> Watchdog ručního řízení (12h Touch-Lock)</h3>
+            <p>
+              Rozlišuje zásah člověka od automatického zápisu systému. Jakmile uživatel ručně posune cílové SOC nebo cenový limit nákupu, parametr se zamkne na <strong>12 hodin</strong> a okamžitě se spustí online přepočet. Opětovné zapnutí automatiky zámek ihned uvolní.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3><span class="badge b-rose">B</span> BMS Sonda &amp; Adaptivní výkon</h3>
+            <ul class="doc-list tabular">
+              <li><strong>Teplotní ochrana baterie:</strong> <code>&ge; 50 °C</code> okamžitý STOP (<strong>0 kW</strong>), <code>&lt; 5 °C</code> limit max. <strong>2,0 kW</strong>, <code>&lt; 15 °C</code> omezení na <strong>50 %</strong> výkonu.</li>
+              <li><strong>Adaptivní korekce:</strong> Pokud po &ge; 10 min nabíjení reálný nabitý výkon klesne pod <strong>80 %</strong> očekávaného, systém upraví plánovaný výkon až k minimu <strong>1,5 kW</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3><span class="badge b-emerald">C</span> Sklad baterie (vážená cena)</h3>
+            <p>
+              Průběžně počítá průměrnou nákupní cenu energie uložené v baterii. Solární energie vstupuje do skladu za <strong>0 Kč/kWh</strong>, energie nakoupená ze sítě za <code>(spot + distribuce) / 0,88</code>.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3><span class="badge b-cyan">D</span> Prediktivní rezerva dle počasí (Solcast)</h3>
+            <ul class="doc-list tabular">
+              <li>Do <strong>16:00</strong> hodnotí dnešní, od <strong>16:00</strong> zítřejší předpověď osvitu.</li>
+              <li><strong>Panic</strong> (&le; 6 kWh &rarr; <strong>80 %</strong> SOC), <strong>Winter</strong> (&le; 12 kWh &rarr; <strong>70 %</strong>), <strong>Cloudy</strong> (&le; 18 kWh &rarr; <strong>60 %</strong>), <strong>Sunny</strong> (&gt; 18 kWh &rarr; <strong>50 %</strong>).</li>
+              <li><strong>Reality Check (11:00–16:00):</strong> pokud reálná výroba nedosáhne <strong>25 %</strong> plánu &rarr; korekce na Panic (80 %).</li>
+              <li><strong>Deficit Push:</strong> navýší rezervu, pokud <code>spotřeba − předpověď</code> vyžaduje více energie.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3><span class="badge b-purple">E</span> Pohotovostní přežití (17:00–08:30)</h3>
+            <p class="tabular">
+              Nasčítá noční pohotovostní režii domu po 15minutových krocích do 8:30 ráno: <strong>300 W</strong> základ, <strong>450 W</strong> v ranní špičce (6:30–8:30) a večerní špičce (17:00–20:00), plus <strong>+2 %</strong> rezervu nad kritické minimum baterie.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3><span class="badge b-cyan">F</span> Plánovač (Peak Shield + Zimní PV10 + Dunkelflaute)</h3>
+            <ul class="doc-list tabular">
+              <li><strong>26h horizont</strong> cen OTE + 30min profil Solcast. V zimě (listopad–únor) používá pesimistický odhad <code>pv_estimate10</code>; při mlze, zataženu, dešti, sněhu nebo slabém větru (<code>&lt; 12</code>) redukuje očekávanou výrobu faktorem <strong>0,50</strong> (jinak <strong>0,85</strong>).</li>
+              <li><strong>Práh špičky:</strong> <code>((ref_nízká + distribuce) / 0,88) − distribuce + amortizace + max(0,80; min_denní_spread)</code>.</li>
+              <li><strong>Battery Freeze:</strong> 18h zpětný průchod + <strong>0,40 kWh</strong> buffer na každý špičkový blok.</li>
+              <li><strong>Levná zimní rezerva</strong> (do 3,00 Kč) &amp; <strong>Cenová zeď</strong> (spread &ge; 3,50 Kč &rarr; nákup plné rezervy do <code>ref_nízká + 1,20 Kč</code>).</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Hierarchie priorit Arbitra -->
+        <div class="table-wrap">
+          <div class="table-title">
+            <span>Hierarchie priorit Arbitra (0 až 12)</span>
+            <span class="badge b-cyan">První splněná podmínka vyhrává</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Priorita</th>
+                <th>Akce / Režim</th>
+                <th>Podmínka spuštění</th>
+                <th>Výsledek pro střídač</th>
+              </tr>
+            </thead>
+            <tbody class="tabular">
+              <tr class="filterable">
+                <td class="prio-cell">0</td>
+                <td><span class="badge b-rose">EMS_VYPNUTO</span></td>
+                <td>Auto Charge i Auto Sell jsou vypnuté</td>
+                <td>Režim klid, kritické min. SOC</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">1a</td>
+                <td><span class="badge b-rose">CHARGE_GOLD</span></td>
+                <td>Spot &le; -2,50 Kč/kWh</td>
+                <td>Nabíjení ze sítě na 100 %</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">1b</td>
+                <td><span class="badge b-rose">NEGATIVE_PRICE_PROTECT</span></td>
+                <td>Spot &lt; -0,05 Kč a den (8:00–18:00)</td>
+                <td>Nabíjení ze sítě na 100 %, stop přetokům</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">2a</td>
+                <td><span class="badge b-purple">MAINTENANCE_CRITICAL</span></td>
+                <td>&ge; 21 dní bez 100 % a (spot &le; denní_min + 0,50 Kč nebo SOC &gt; 85 %)</td>
+                <td>Kalibrace a balancování článků na 100 %</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">2b</td>
+                <td><span class="badge b-purple">MAINTENANCE_SMART</span></td>
+                <td>14–20 dní bez 100 % a (spot &le; 3,50 Kč nebo víkend v nejlevnějším okně nebo SOC &gt; 85 %)</td>
+                <td>Údržbové nabití baterie na 100 %</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">2c</td>
+                <td><span class="badge b-purple">MAINTENANCE_FINISH</span></td>
+                <td>SOC &gt; 98,5 % a &ge; 10 dní bez 100 %</td>
+                <td>Dokončení balancování BMS do 100 %</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">3</td>
+                <td><span class="badge b-amber">MANUAL_SOC_CHARGE</span></td>
+                <td>Aktivní 12h zámek SOC, SOC &lt; cíl a spot &le; limit</td>
+                <td>Nabíjení na ručně nastavený cíl SOC</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">4</td>
+                <td><span class="badge b-amber">ARBITRAGE_SELL</span></td>
+                <td>Auto Sell ON, spot &ge; limit prodeje i &ge; zisková cena skladu + marže, SOC &gt; rezerva</td>
+                <td>Režim <code>Export First</code>, ziskový prodej</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">5</td>
+                <td><span class="badge b-amber">SELL_AGGRESSIVE</span></td>
+                <td>Auto Sell ON, spot &ge; limit prodeje + 5 Kč, SOC &gt; rezerva</td>
+                <td>Režim <code>Export First</code>, agresivní prodej</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">6</td>
+                <td><span class="badge b-amber">SELL_STANDARD</span></td>
+                <td>Auto Sell ON, spot &ge; limit prodeje, SOC &gt; max(rezerva, safeSoc)</td>
+                <td>Režim <code>Export First</code>, standardní prodej</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">7</td>
+                <td><span class="badge b-amber">SOLAR_EXPORT_*</span></td>
+                <td>5:00–22:00, předpověď &gt; 40 kWh, spot &ge; feed_in_limit, hystereze přebytku &ge; 1 000 W zap / &lt; 400 W vyp</td>
+                <td>Export přebytků z FVE bez vybíjení baterie</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">8</td>
+                <td><span class="badge b-emerald">SURFING_BUY</span></td>
+                <td>Mimo špičku, spot &le; limit, spot &lt; příští_slot &times; 0,88, SOC &lt; 95 %</td>
+                <td>Přednákup levnější energie</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">9</td>
+                <td><span class="badge b-emerald">PEAK_SHIELD_CHARGE / WINTER_CHARGE</span></td>
+                <td>Auto Charge ON, mimo špičku, spot &le; limit, SOC &lt; cíl</td>
+                <td>Plánované nabíjení ze sítě</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">10</td>
+                <td><span class="badge b-cyan">BATTERY_FREEZE</span></td>
+                <td>Auto Charge ON, mimo špičku, aktivní Freeze</td>
+                <td>Nabíjení OFF, zamčení SOC, dům jede ze sítě</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">11</td>
+                <td><span class="badge b-slate">WAIT_FOR_PRICE</span></td>
+                <td>Naplánovaný nákup, ale aktuální spot &gt; limit</td>
+                <td>Čekání na levnější slot</td>
+              </tr>
+              <tr class="filterable">
+                <td class="prio-cell">12</td>
+                <td><span class="badge b-slate">IDLE / IDLE_NEGATIVE_STAY</span></td>
+                <td>Výchozí stav</td>
+                <td>Ve špičce vybíjí do domu; při spotu &lt; 0 drží 100 %</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Svaly & Účetní -->
+        <div class="grid-2" style="margin-top: 18px;">
+          <article class="doc-card filterable">
+            <h3>Výkonná vrstva („Svaly“)</h3>
+            <p class="tabular">
+              Sériové řízení střídače bez zahlcení sběrnice: přepnutí <strong>Grid Charge</strong>, nastavení <strong>Work Mode</strong>, asymetrický limit exportu (<strong>17 kW</strong> při prodeji/exportu, jinak <strong>0 W</strong>), limit vybíjecího proudu <strong>90 A</strong>, následná <strong>4s prodleva</strong> a postupný zápis <strong>6 časových slotů</strong> střídače tempem <strong>1 příkaz / s</strong>.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Účetní (průběžná kalkulačka)</h3>
+            <p>
+              Automaticky sčítá reálné finanční toky z každého aktivního cyklu — náklady za nabíjení ze sítě i údržbu baterie zapisuje do celkových nákladů nabíjení a tržby z prodeje/exportu do celkového zisku z tradingu.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3. SLOVNÍČEK KONFIGURAČNÍCH PARAMETRŮ
+           ==================================================================== -->
+      <section id="konfigurace" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-purple">03 • Nastavení bez zásahu do kódu</span>
+          <h2>Slovníček konfiguračních parametrů</h2>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0;">
+          <div class="table-title">
+            <span>9 uživatelských parametrů v Home Assistantu</span>
+            <span class="badge b-purple">configuration.yaml</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Parametr</th>
+                <th>Rozsah &amp; krok</th>
+                <th>Význam v logice VYKY EMS</th>
+              </tr>
+            </thead>
+            <tbody class="tabular">
+              <tr class="filterable">
+                <td><strong>Poplatek distribuce</strong></td>
+                <td><code>-5,0 až 5,0 Kč</code> (krok 0,1)</td>
+                <td>Distribuční složka ceny pro výpočet prahu špičky a ceny energie ve skladu baterie.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Amortizace baterie</strong></td>
+                <td><code>0,0 až 10,0 Kč</code> (krok 0,1)</td>
+                <td>Náklad na opotřebení 1 kWh cyklu baterie, zohledněný při arbitráži a prahu špičky.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Min. rozdíl pro nabíjení / marže</strong></td>
+                <td><code>0,0 až 10,0 Kč</code> (krok 0,1)</td>
+                <td>Minimální požadovaný čistý zisk na kWh při obchodování.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Min. denní spread</strong></td>
+                <td><code>0,0 až 20,0 Kč</code> (krok 0,5)</td>
+                <td>Minimální denní rozdíl cen pro spuštění ochrany proti špičkám (efektivně min. 0,80 Kč).</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Kapacita baterie</strong></td>
+                <td><code>10,0 až 300,0 kWh</code> (krok 0,1)</td>
+                <td>Celková kapacita bateriového úložiště pro přepočet mezi kWh a procenty SOC.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Rychlost nabíjení</strong></td>
+                <td><code>1,0 až 50,0 kW</code> (krok 0,5)</td>
+                <td>Výchozí nabíjecí výkon střídače pro plánovač slotů a účetního.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Rychlost vybíjení</strong></td>
+                <td><code>1,0 až 50,0 kW</code> (krok 0,5)</td>
+                <td>Vybíjecí výkon při prodeji do sítě a pro výpočet prodejních slotů.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Kritické min. SOC</strong></td>
+                <td><code>0 až 50 %</code> (krok 1)</td>
+                <td>Spodní bezpečnostní hranice baterie, pod kterou systém nevybíjí.</td>
+              </tr>
+              <tr class="filterable">
+                <td><strong>Max. výkon FVE</strong></td>
+                <td><code>1 000 až 50 000 W</code> (krok 100)</td>
+                <td>Instalovaný špičkový výkon fotovoltaiky.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. KOTELNA, AKU NÁDRŽE & KOMFORTNÍ VYTÁPĚNÍ DOMU
+           ==================================================================== -->
+      <section id="kotelna" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-amber">04 • Dřevo, akumulace a tepelný komfort</span>
+          <h2>Kotelna, AKU nádrže &amp; Komfortní vytápění domu</h2>
+        </div>
+
+        <div class="highlight-card hl-amber filterable">
+          <h3>🔥 Hlášení kdy přiložit – konec chození do kotelny naslepo</h3>
+          <p class="tabular">
+            Stavový automat sleduje teplotu spalin: při zátopu (<strong>&ge; 135 °C</strong>) přejde do režimu <em>Hlídá</em>. Jakmile spaliny klesnou ke 140 °C (<strong>&le; 145 °C</strong>), posílá přes den (6:00–23:00) každých 5 minut výzvu na Telegram s tlačítky <strong>„Přikládám“</strong> a <strong>„Nechávám dohořet“</strong>. Po přiložení a rozhoření (<strong>&ge; 160 °C</strong> po 5min hájení; pojistka 25 min) se automaticky vrátí k hlídání. Pod <strong>105 °C</strong> (vypnutí ventilátoru) ohlásí dohořívání. Navíc hlídá teplotu dna AKU 2 (<strong>&ge; 40 °C</strong> &rarr; AKU jsou plné, upozorní už nepřikládat).
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="doc-card filterable">
+            <h3>Komfortní řízení domu bez přetápění</h3>
+            <ul class="doc-list tabular">
+              <li><strong>Otevřený balkon:</strong> při větrání &ge; 10 min (+ 5 min doběh) přepne zónu na útlum <strong>19,0 °C</strong>, aby se netopilo pánubohu do oken.</li>
+              <li><strong>Kompenzace kotle:</strong> když kotel aktivně topí (výstup &ge; 78 °C), stáhne cílovou teplotu zóny na <strong>20,0 °C</strong> (a nahřívá bojler na 55 °C), takže dům se nepřetápí.</li>
+              <li><strong>Reakce na slunce a FVE (9:00–17:00):</strong> pokud FVE vyrábí &ge; <strong>3,5 kW</strong>, nebo jede elektrická podlahovka z přebytků, nebo roste teplota v obýváku (&ge; 0,25 °C za 25 min), jemně utlumí topení z AKU na <strong>21,0 °C</strong>.</li>
+              <li><strong>Další režimy:</strong> Noční útlum 22:00–5:00 (<strong>19,0 °C</strong> + uložení zálohy na další den), Ranní prohřátí 5:30–6:30 (<strong>22,0 °C</strong>, křivka 70), Komfortní dotápění (<strong>22,0 °C</strong>, křivka 62), Dojezd AKU (&lt; 15 kWh &rarr; <strong>20,8 °C</strong>), Běžný den (<strong>21,5 °C</strong>, křivka 55).</li>
+            </ul>
+          </article>
+
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <article class="doc-card filterable">
+              <h3>Energie v AKU &amp; Predikce výdrže</h3>
+              <p>
+                Přepočet <strong>6 čidel ze 3 AKU nádrží</strong> na využitelné kWh. Tepelná ztráta domu je vyhlazena exponenciálním filtrem (<strong>EMA ze 6h historie</strong> bez ovlivnění nabíjením) a výsledná výdrž se zobrazuje v lidsky čitelném formátu (např. <code>3 d 4 h</code>).
+              </p>
+            </article>
+
+            <article class="doc-card filterable">
+              <h3>Dvoufázová regulace Afriso &amp; Diagnostika</h3>
+              <p class="tabular">
+                PD regulátor v <strong>20s taktu</strong> drží cílovou zpátečku <strong>66,5 °C</strong>, od <strong>83,5 °C</strong> aktivuje měkkou brzdu a při <strong>87 °C</strong> (při hoření) nebo <strong>95 °C</strong> (po vyhasnutí) spouští havarijní ochranu. Součástí je minutový <strong>Watchdog Heartbeat</strong> na Shelly a diagnostika offline čidel na Telegram.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           5. CHYTRÁ KASKÁDA V5.0 – VODA & PODLAHOVKA
+           ==================================================================== -->
+      <section id="kaskada" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-emerald">05 • Vytěžování přebytků v reálném čase</span>
+          <h2>Chytrá kaskáda V5.0 – Voda &amp; Podlahovka</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="doc-card filterable">
+            <h3>Spirály AKU, bojler &amp; topná pojistka</h3>
+            <ul class="doc-list tabular">
+              <li>Řídí <strong>3 spirály AKU</strong> (4 kW, 4 kW, 6,5 kW), <strong>bojler TUV</strong> (3 kW) a <strong>elektrickou podlahovku v koupelně</strong> (1 kW) při každé změně výkonu FVE a každých 30 s.</li>
+              <li><strong>Dynamická topná pojistka SOC:</strong> limit baterie pro vytěžování se automaticky mění podle Solcastu (<strong>50–80 %</strong>).</li>
+              <li><strong>Bojler TUV:</strong> polední priorita (11:00–13:00) a chytrá detekce rozepnutého termostatu (15min cooldown).</li>
+              <li><strong>Asymetrická ochrana relé:</strong> okamžité vypnutí při mraku, min. <strong>30 s pauza</strong> před opětovným zapnutím + 60s RBE synchronizace.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Autonomní Oťukávač &amp; Chytrá podlahovka</h3>
+            <ul class="doc-list tabular">
+              <li><strong>Autonomní Oťukávač (Smart Ping):</strong> při nulovém exportu, plné baterii (&ge; 95 %) a zaškrcených panelech (&lt; 500 W) ověří reálnou dnešní výrobu a zkusí probudit MPPT střídače (nejprve jemně 1 kW podlahovkou, jinak bojlerem nebo AKU 1; při mraku 5min pauza).</li>
+              <li><strong>Podlahovka &amp; Přepřáhnutí:</strong> při přebytcích akumuluje teplo do podlahy (<strong>23 °C</strong>, GOLD <strong>24 °C</strong>), v noci hlídá klouzavou křivku baterie (cíl <strong>35 % SOC v 8:00</strong> pro ranní klimatizaci; nad křivkou <strong>21,5 °C</strong>, pod ní ECO <strong>19,5 °C</strong>, pod 30 % SOC vypnuto <strong>16 °C</strong>). Umí „přepřáhnout“ 1 kW ve prospěch bojleru.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           6. DOMÁCÍ AUTOMATIZACE
+           ==================================================================== -->
+      <section id="automatizace" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-purple">06 • Spotřebiče, klima a bezpečnost</span>
+          <h2>Domácí automatizace: Semafor, Klimatizace &amp; Hlídač</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="doc-card filterable">
+            <h3>Semafor spotřebičů</h3>
+            <p>
+              3 samostatné semafory (Zelená / Oranžová / Červená) pro <strong>pračku, sušičku a myčku</strong> podle SOC, předpovědi dnes/zítra, východu a západu slunce (penalizace za tmu) a souběhu ostatních spotřebičů.
+            </p>
+            <p class="tabular">
+              Ve slunečním okně (2 h po východu až 2 h před západem) při výrobě <strong>&gt; 3 000 W</strong> aktivuje zelený override.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Automatická klimatizace</h3>
+            <ul class="doc-list tabular">
+              <li><strong>Denní topení:</strong> &lt; 21,6 °C zap / &gt; 22,1 °C vyp.</li>
+              <li><strong>Noční útlum (22:00–6:30):</strong> &lt; 18,5 °C zap / &gt; 19,0 °C vyp.</li>
+              <li><strong>Chlazení:</strong> &gt; 25,0 °C zap / &lt; 24,7 °C vyp.</li>
+              <li><strong>Podmínky:</strong> zavřené balkonové dveře, baterie &ge; 80 % (nebo &ge; 25 % při předpovědi &gt; 20 kWh; chlazení &ge; 40 %).</li>
+            </ul>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Hlídač nadspotřeby (Telegram)</h3>
+            <p class="tabular">
+              Minutová kontrola mimo noční klid (23:00–7:00). Po <strong>10 minutách</strong> hlásí extrémní vybíjení baterie (<strong>&gt; 4 000 W</strong> mimo cílený prodej) nebo trvalý nákup ze sítě (<strong>&gt; 1 000 W</strong> mimo nabíjení baterie).
+            </p>
+            <p>
+              Zpráva obsahuje potvrzovací tlačítko <strong>„Vím o tom“</strong>, které poplach ztiší do návratu zátěže do normálu.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           7. RODINNÝ LOKÁTOR & AUTOMATICKÉ OTEVÍRÁNÍ BRÁNY
+           ==================================================================== -->
+      <section id="lokator-brana" class="doc-section">
+        <div class="sec-head">
+          <span class="sec-kicker k-emerald">07 • Soukromí, dojezd a příjezd domů</span>
+          <h2>Rodinný lokátor &amp; Automatické otevírání brány</h2>
+        </div>
+
+        <div class="highlight-card hl-emerald filterable">
+          <h3>🔒 Soukromí &amp; VPN na prvním místě</h3>
+          <p>
+            Sledování polohy funguje <strong>výhradně tehdy, když si člen domácnosti sám zapne vlastní VPN do domácí sítě</strong>. Žádná polohová data neputují do cizích cloudů — vše zůstává lokálně na domácím serveru.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="doc-card filterable">
+            <h3>Automatické otevírání brány</h3>
+            <p class="tabular">
+              Systém hlídá opuštění <strong>2km okruhu domova</strong> na více než <strong>5 minut</strong> (Člen domácnosti A / B). Při návratu do 2km zóny automaticky vyšle <strong>0,5s impuls</strong> na relé brány (entita <code>Brána</code>), takže přijíždíte rovnou k otevřené bráně.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Výpočet dojezdu (ETA)</h3>
+            <p class="tabular">
+              Přes silniční router <strong>OSRM</strong> počítá reálnou vzdálenost v km a předpokládaný čas příjezdu domů s rozlišením dopravního prostředku: koeficient <strong>1,32</strong> pro auto a <strong>1,65</strong> pro školní autobus se zastávkami.
+            </p>
+          </article>
+
+          <article class="doc-card filterable">
+            <h3>Rodinné notifikace (Škola / Domov)</h3>
+            <p>
+              Informuje rodiče o příchodu <strong>dítěte (cesta do školy)</strong> do školy, odchodu ze školy i příchodu domů včetně aktuálního stavu baterie jeho telefonu, s možností ručně vyžádat okamžitou aktualizaci polohy GPS.
+            </p>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       PATIČKA
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>VYKY EMS • Dokumentace systému řízení energie | Lokální běh v Home Assistantu</p>
+      <div class="footer-links">
+        <a href="index.html">← Zpět na hlavní web</a>
+        <a href="tel:+420774996629">774 996 629</a>
+        <a href="mailto:vyky81@gmail.com">vyky81@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JS — LIVE SEARCH & SCROLL-SPY
+       ======================================================================== -->
+  <script>
+    (function () {
+      // 1. Live vyhledávání / filtrování karet a řádků tabulek
+      const searchInput = document.getElementById('doc-search');
+      const clearBtn = document.getElementById('search-clear');
+      const noResults = document.getElementById('no-results');
+      const sections = Array.from(document.querySelectorAll('.doc-section'));
+      const filterables = Array.from(document.querySelectorAll('.filterable'));
+
+      function normalize(str) {
+        return (str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function applyFilter() {
+        const query = normalize(searchInput.value.trim());
+        clearBtn.classList.toggle('visible', query.length > 0);
+
+        let visibleCount = 0;
+
+        filterables.forEach((el) => {
+          if (!query) {
+            el.classList.remove('is-hidden', 'search-match');
+            visibleCount++;
+            return;
+          }
+          const matched = normalize(el.textContent).includes(query);
+          el.classList.toggle('is-hidden', !matched);
+          el.classList.toggle('search-match', matched);
+          if (matched) visibleCount++;
+        });
+
+        // Skrytí prázdných sekcí při vyhledávání
+        sections.forEach((sec) => {
+          if (!query) {
+            sec.classList.remove('is-hidden');
+            return;
+          }
+          const hasVisible = sec.querySelector('.filterable:not(.is-hidden)') !== null;
+          sec.classList.toggle('is-hidden', !hasVisible);
+        });
+
+        noResults.classList.toggle('visible', query.length > 0 && visibleCount === 0);
+      }
+
+      searchInput.addEventListener('input', applyFilter);
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        applyFilter();
+        searchInput.focus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchInput.value) {
+          searchInput.value = '';
+          applyFilter();
+        }
+      });
+
+      // 2. Scroll-spy pro levý sidebar i mobilní pill navigaci
+      const tocLinks = Array.from(document.querySelectorAll('.toc-link, .mobile-pill'));
+
+      function setActiveSection(id) {
+        tocLinks.forEach((link) => {
+          const active = link.getAttribute('data-sec') === id;
+          link.classList.toggle('active', active);
+          if (active && link.classList.contains('mobile-pill')) {
+            link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setActiveSection(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 }
+        );
+
+        sections.forEach((sec) => observer.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>
