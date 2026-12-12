@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOP – VYKY EMS | Všeobecné obchodní, licenční a servisní podmínky</title>
+  <meta name="description" content="Všeobecné obchodní, licenční a servisní podmínky (VOP) pro dodávku, instalaci a užívání systému VYKY EMS (Energy Management System)." />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — SMART-HOME DARK / HOME ASSISTANT OBSIDIAN
+       ========================================================================== */
+    :root {
+      --bg-base: #090c12;
+      --bg-elevated: #0d111a;
+      --bg-card: #121722;
+      --bg-card-hover: #171e2d;
+
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-medium: rgba(255, 255, 255, 0.14);
+
+      --text-primary: #e6edf3;
+      --text-strong: #ffffff;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      /* Akcenty */
+      --cyan: #22d3ee;
+      --cyan-border: rgba(34, 211, 238, 0.36);
+      --cyan-glow: 0 0 26px -6px rgba(34, 211, 238, 0.36);
+
+      --amber: #f59e0b;
+      --amber-border: rgba(245, 158, 11, 0.38);
+
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --red-border: rgba(239, 68, 68, 0.4);
+
+      --emerald: #10b981;
+      --emerald-soft: #34d399;
+      --emerald-border: rgba(16, 185, 129, 0.38);
+
+      --radius-card: 16px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 14px 34px -14px rgba(0, 0, 0, 0.72);
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --header-h: 68px;
+    }
+
+    /* ==========================================================================
+       2. RESET & ZÁKLADNÍ STYLY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.66;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    strong {
+      color: var(--text-strong);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. STICKY HORNÍ HLAVIČKA
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      min-height: var(--header-h);
+      background: rgba(9, 12, 18, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(18, 23, 34, 0.96));
+      border: 1px solid var(--cyan-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.45);
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-strong);
+    }
+
+    .brand-dot {
+      color: var(--cyan);
+      margin: 0 5px;
+    }
+
+    .brand-sub {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-medium);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-nav:hover {
+      border-color: var(--cyan-border);
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--cyan);
+    }
+
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #22d3ee 0%, #0ea5e9 100%);
+      color: #04101a;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 6px 20px -6px rgba(34, 211, 238, 0.55);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-print:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -5px rgba(34, 211, 238, 0.7);
+    }
+
+    /* ==========================================================================
+       4. MOBILNÍ HORIZONTÁLNÍ PILL NAVIGACE
+       ========================================================================== */
+    .mobile-toc {
+      display: none;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 100;
+      background: rgba(13, 17, 26, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      overflow-x: auto;
+      white-space: nowrap;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+
+    .mobile-toc::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .mobile-pill.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       5. HLAVNÍ 2-SLOUPOVÉ ROZVRŽENÍ (SIDEBAR + OBSAH MAX 860px)
+       ========================================================================== */
+    .layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 20px 76px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 860px);
+      gap: 40px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sidebar-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-left: 3px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .toc-link:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-strong);
+    }
+
+    .toc-link.active {
+      background: rgba(34, 211, 238, 0.1);
+      border-left-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.8;
+      min-width: 24px;
+    }
+
+    /* ==========================================================================
+       6. HLAVNÍ OBSAH & KARTY
+       ========================================================================== */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    /* Úvodní karta + Identifikace dodavatele */
+    .vop-hero {
+      padding: 30px 28px;
+      background:
+        radial-gradient(ellipse 65% 80% at 92% 12%, rgba(34, 211, 238, 0.12), transparent 65%),
+        var(--bg-card);
+      border: 1px solid var(--cyan-border);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card), var(--cyan-glow);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .b-cyan { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid var(--cyan-border); }
+    .b-emerald { background: rgba(16, 185, 129, 0.15); color: var(--emerald-soft); border: 1px solid var(--emerald-border); }
+    .b-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid var(--amber-border); }
+    .b-red { background: rgba(239, 68, 68, 0.16); color: var(--red-soft); border: 1px solid var(--red-border); }
+
+    .vop-hero h1 {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+    }
+
+    .vop-hero-sub {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .provider-box {
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .provider-box-title {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+
+    .provider-box a {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .provider-box a:hover {
+      text-decoration: underline;
+    }
+
+    /* Callout box: Férové shrnutí lidsky */
+    .callout {
+      padding: 22px 24px;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+
+    .callout-emerald {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0%, rgba(18, 23, 34, 0.97) 52%);
+      border: 1px solid var(--emerald-border);
+      border-left: 4px solid var(--emerald);
+    }
+
+    .callout-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-strong);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* Články VOP */
+    .article-card {
+      scroll-margin-top: calc(var(--header-h) + 24px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .article-card.accent-red {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(18, 23, 34, 0.98) 45%);
+      border: 1px solid var(--red-border);
+      border-left: 4px solid var(--red);
+    }
+
+    .article-card.accent-amber {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(18, 23, 34, 0.98) 45%);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+    }
+
+    .article-card.accent-cyan {
+      border-left: 4px solid var(--cyan);
+    }
+
+    .article-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .article-head h2 {
+      font-size: clamp(1.12rem, 2vw, 1.32rem);
+      font-weight: 800;
+      color: var(--text-strong);
+      line-height: 1.3;
+    }
+
+    .article-card p {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .article-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .vop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 6px;
+    }
+
+    .vop-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .vop-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .article-card.accent-red .vop-list li::before {
+      color: var(--red-soft);
+    }
+
+    .article-card.accent-amber .vop-list li::before {
+      color: var(--amber);
+    }
+
+    .inline-alert {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid var(--border-medium);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .inline-alert.alert-red {
+      border-color: var(--red-border);
+      background: rgba(239, 68, 68, 0.09);
+    }
+
+    .inline-alert.alert-amber {
+      border-color: var(--amber-border);
+      background: rgba(245, 158, 11, 0.09);
+    }
+
+    /* ==========================================================================
+       7. PATIČKA
+       ========================================================================== */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      background: #06080d;
+      padding: 28px 20px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* ==========================================================================
+       8. RESPONZIVITA
+       ========================================================================== */
+    @media (max-width: 1040px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-top: 22px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-toc {
+        display: flex;
+      }
+
+      .article-card {
+        scroll-margin-top: calc(var(--header-h) + 64px);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .provider-box {
+        grid-template-columns: 1fr;
+      }
+
+      .vop-hero,
+      .article-card,
+      .callout {
+        padding: 20px 18px;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .btn-nav,
+      .btn-print {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+    }
+
+    /* ==========================================================================
+       9. TISK / ULOŽIT PDF (@media print)
+       ========================================================================== */
+    @media print {
+      @page {
+        margin: 16mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+        line-height: 1.5;
+      }
+
+      .topbar,
+      .mobile-toc,
+      .sidebar,
+      .footer {
+        display: none !important;
+      }
+
+      .layout {
+        display: block !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      .content {
+        gap: 14px !important;
+      }
+
+      .vop-hero,
+      .callout,
+      .article-card,
+      .provider-box,
+      .inline-alert {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        border-left: 3px solid #111827 !important;
+        box-shadow: none !important;
+        padding: 14px 16px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      h1, h2, h3, strong, p, li, a, .callout-title, .provider-box-title {
+        color: #111827 !important;
+      }
+
+      .badge {
+        background: #f3f4f6 !important;
+        color: #111827 !important;
+        border: 1px solid #9ca3af !important;
+      }
+
+      .vop-list li::before {
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HORNÍ HLAVIČKA
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="VYKY EMS VOP">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+            <polygon points="14,2 24,8 24,20 14,26 4,20 4,8" fill="#090c12" stroke="#22d3ee" stroke-width="2" />
+            <polyline points="8,14 11,14 13,9.5 15.5,18.5 17.5,14 20,14" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-name">
+          VYKY EMS<span class="brand-dot">•</span><span class="brand-sub">VOP</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="index.html" class="btn-nav">← Zpět na hlavní web</a>
+        <a href="dokumentace.html" class="btn-nav">Dokumentace</a>
+        <button type="button" class="btn-print" onclick="window.print()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          Tisk / Uložit PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILNÍ HORIZONTÁLNÍ NAVIGACE -->
+  <nav class="mobile-toc" aria-label="Rychlá navigace články VOP">
+    <a href="#cl-1" class="mobile-pill active" data-sec="cl-1">Čl. 1 Předmět</a>
+    <a href="#cl-2" class="mobile-pill" data-sec="cl-2">Čl. 2 Odpovědnost</a>
+    <a href="#cl-3" class="mobile-pill" data-sec="cl-3">Čl. 3 Hranice pomoci</a>
+    <a href="#cl-4" class="mobile-pill" data-sec="cl-4">Čl. 4 Fyzika &amp; FVE</a>
+    <a href="#cl-5" class="mobile-pill" data-sec="cl-5">Čl. 5 Pouze monitoring</a>
+    <a href="#cl-6" class="mobile-pill" data-sec="cl-6">Čl. 6 Hardware</a>
+    <a href="#cl-7" class="mobile-pill" data-sec="cl-7">Čl. 7 Servis &amp; Ceník</a>
+    <a href="#cl-8" class="mobile-pill" data-sec="cl-8">Čl. 8 Licence</a>
+    <a href="#cl-9" class="mobile-pill" data-sec="cl-9">Čl. 9 Data &amp; GDPR</a>
+    <a href="#cl-10" class="mobile-pill" data-sec="cl-10">Čl. 10 Závěr</a>
+  </nav>
+
+  <!-- ========================================================================
+       HLAVNÍ OBSAH S LEVÝM SIDEBAREM
+       ======================================================================== -->
+  <div id="top" class="layout">
+
+    <!-- DESKTOP STICKY SIDEBAR -->
+    <aside class="sidebar" aria-label="Obsah VOP">
+      <div class="sidebar-label">Články podmínek</div>
+      <ul class="toc-list">
+        <li><a href="#cl-1" class="toc-link active" data-sec="cl-1"><span class="toc-num">Čl. 1</span> Předmět a smlouva</a></li>
+        <li><a href="#cl-2" class="toc-link" data-sec="cl-2"><span class="toc-num">Čl. 2</span> Vyloučení odpovědnosti</a></li>
+        <li><a href="#cl-3" class="toc-link" data-sec="cl-3"><span class="toc-num">Čl. 3</span> Role a hranice pomoci</a></li>
+        <li><a href="#cl-4" class="toc-link" data-sec="cl-4"><span class="toc-num">Čl. 4</span> Fyzikální limity &amp; FVE</a></li>
+        <li><a href="#cl-5" class="toc-link" data-sec="cl-5"><span class="toc-num">Čl. 5</span> Režim Pouze monitoring</a></li>
+        <li><a href="#cl-6" class="toc-link" data-sec="cl-6"><span class="toc-num">Čl. 6</span> Hardware a záruka</a></li>
+        <li><a href="#cl-7" class="toc-link" data-sec="cl-7"><span class="toc-num">Čl. 7</span> Úpravy a ceník podpory</a></li>
+        <li><a href="#cl-8" class="toc-link" data-sec="cl-8"><span class="toc-num">Čl. 8</span> Licenční ujednání</a></li>
+        <li><a href="#cl-9" class="toc-link" data-sec="cl-9"><span class="toc-num">Čl. 9</span> Osobní a provozní data</a></li>
+        <li><a href="#cl-10" class="toc-link" data-sec="cl-10"><span class="toc-num">Čl. 10</span> Závěrečná ustanovení</a></li>
+      </ul>
+    </aside>
+
+    <!-- HLAVNÍ SLOUPEC -->
+    <main class="content">
+
+      <!-- 1. HLAVIČKA & IDENTIFIKACE DODAVATELE -->
+      <section class="vop-hero">
+        <div class="meta-badges">
+          <span class="badge b-cyan tabular">Účinnost od 12. 12. 2026</span>
+          <span class="badge b-emerald">Souhlas úhradou faktury</span>
+        </div>
+
+        <h1>Všeobecné obchodní, licenční a servisní podmínky (VOP)</h1>
+        <p class="vop-hero-sub">
+          Platné pro dodávku, instalaci a užívání systému <strong>VYKY EMS (Energy Management System)</strong>
+        </p>
+
+        <div class="provider-box tabular">
+          <div class="provider-box-title">Identifikace dodavatele</div>
+          <div><strong>Dodavatel:</strong> Jan Vykysalý (OSVČ)</div>
+          <div><strong>IČO:</strong> 04004612</div>
+          <div><strong>Sídlo:</strong> Komárov 39, 535 01 Kladruby nad Labem</div>
+          <div><strong>Kontakt:</strong> <a href="mailto:vyky81@gmail.com">vyky81@gmail.com</a> &nbsp;|&nbsp; <a href="tel:+420774996629">+420 774 996 629</a></div>
+        </div>
+      </section>
+
+      <!-- 2. FÉROVÉ SHRNUTÍ LIDSKY -->
+      <section class="callout callout-emerald" aria-label="Férové shrnutí lidsky">
+        <div class="callout-title">🤝 Férové shrnutí lidsky na 30 vteřin</div>
+        <p>
+          <strong>VYKY EMS je softwarový mozek nad vaší elektrárnou, ne její opravář ani revizní technik.</strong> Rád vám pomůžu se svými znalostmi z reálného provozu a vždy vám na rovinu řeknu, kde končí moje kompetence. Nejsem ale hasič, elektrikář, servisák střídačů ani 24/7 dispečink. Provoz elektrárny, její technický stav i finanční výsledky jsou vždy a výhradně na vaší odpovědnosti.
+        </p>
+      </section>
+
+      <!-- ČLÁNEK 1 -->
+      <article id="cl-1" class="article-card accent-cyan">
+        <div class="article-head">
+          <h2>Čl. 1 – Předmět dodávky a uzavření smlouvy</h2>
+          <span class="badge b-cyan">Smlouva</span>
+        </div>
+        <ul class="vop-list">
+          <li>Předmětem dodávky je poskytnutí softwarové licence a konfigurace řídicího systému <strong>VYKY EMS</strong> v prostředí Home Assistant (případně včetně dodávky hardwarové jednotky <strong>Server mini</strong>) pro automatizované řízení fotovoltaické elektrárny (FVE) na jednom konkrétním odběrném místě odběratele.</li>
+          <li><strong>Souhlas s VOP úhradou faktury:</strong> Tyto VOP jsou nedílnou součástí každé objednávky a faktury. <strong>Úhradou zálohové či konečné faktury odběratel výslovně potvrzuje, že se s těmito VOP seznámil, rozumí jim a bezvýhradně s nimi souhlasí.</strong></li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 2 -->
+      <article id="cl-2" class="article-card accent-red">
+        <div class="article-head">
+          <h2>Čl. 2 – Charakter systému a absolutní vyloučení odpovědnosti („As-Is“)</h2>
+          <span class="badge b-red">Vyloučení odpovědnosti</span>
+        </div>
+        <ul class="vop-list">
+          <li>Systém VYKY EMS je softwarová řídicí nadstavba poskytovaná <strong>„tak jak je“ (as-is)</strong>.</li>
+          <li><strong>Výlučná odpovědnost odběratele:</strong> Odběratel jako majitel a provozovatel výrobny elektřiny nese plnou a výhradní odpovědnost za používání systému i za veškeré provozní a finanční důsledky jeho činnosti.</li>
+          <li><strong>Vyloučení odpovědnosti Dodavatele:</strong> Dodavatel (autor systému) nenese žádnou odpovědnost za přímé ani nepřímé škody vzniklé v souvislosti s užíváním nebo nemožností užívání systému — zejména za škody na střídači, bateriích (včetně jejich degradace), elektroinstalaci, připojených spotřebičích, ušlý zisk, nedosažené či nižší než očekávané úspory, pokuty za neoprávněné přetoky do distribuční sítě nebo výpadky dodávky elektřiny v objektu.</li>
+          <li>Systém provádí automatizované úkony (nabíjení, vybíjení, nákup, prodej, spínání zátěží) čistě na základě nastavených algoritmů a dostupných dat; na trhu s elektřinou (Spot OTE) nelze garantovat žádný konkrétní finanční výnos.</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 3 -->
+      <article id="cl-3" class="article-card accent-amber">
+        <div class="article-head">
+          <h2>Čl. 3 – Role Dodavatele a jasná hranice pomoci</h2>
+          <span class="badge b-amber">Reakce do 24 h</span>
+        </div>
+        <ul class="vop-list">
+          <li>Dodavatel je vývojář a konzultant softwarové vrstvy EMS. <strong>Dodavatel není elektrikář, revizní technik, certifikovaný servisní technik střídačů/baterií ani 24/7 havarijní dispečink.</strong></li>
+          <li>Dodavatel je odběrateli k dispozici se svými znalostmi a zkušenostmi z praxe a při vzniku problému pomůže diagnostikovat, zda jde o chování softwaru EMS, nebo o závadu mimo jeho dosah. Dodavatel vždy jasně vymezí hranici pomoci — jakmile problém leží v elektroinstalaci, zapojení CT cívek, firmwaru střídače, BMS baterie nebo domácí síti, řešení spadá výhradně pod instalační firmu, elektrikáře či správce sítě odběratele.</li>
+          <li><strong>Reakční doba:</strong> Standardní reakční doba na dotazy a podněty je <strong>do 24 hodin</strong>. Zázraky na počkání ani nepřetržitou pohotovost (SLA 24/7) Dodavatel neposkytuje.</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 4 -->
+      <article id="cl-4" class="article-card">
+        <div class="article-head">
+          <h2>Čl. 4 – Fyzikální limity a technické předpoklady (FVE, baterie, konektivita)</h2>
+          <span class="badge b-cyan">Technické předpoklady</span>
+        </div>
+        <ul class="vop-list">
+          <li><strong>Instalace FVE:</strong> Dodavatel nenese žádnou odpovědnost za funkčnost, zapojení, parametry ani revize technologie FVE (panely, střídač, baterie, BMS, elektroměr, jištění). Licence nezaručuje bezchybnou komunikaci se střídačem — funkční lokální připojení (Modbus / LAN / stabilní Wi-Fi) zajišťuje odběratel.</li>
+          <li><strong>Fyzika a teplota baterií:</strong> Pokud baterie pracují mimo optimální provozní teplotu nebo jejich BMS omezuje nabíjecí/vybíjecí proudy, systém s tím v rámci svých možností počítá, avšak nemůže fyzikální ani hardwarové limity obejít. EMS neřeší technické závady hardwaru.</li>
+          <li><strong>Konektivita a data třetích stran:</strong> Pro plnou funkci (spotové ceny OTE, solární předpověď Solcast) je nutné stabilní internetové připojení. Při výpadku internetu nebo externích služeb přechází systém do lokálního/rámcového režimu a odběratel má vždy možnost ručního ovládání.</li>
+          <li><strong>Vzdálená správa:</strong> Odběratel souhlasí s ponecháním aktivního zabezpečeného přístupu pro vzdálenou správu (např. Tailscale VPN), který je nutný pro diagnostiku a servisní zásahy. Zamezení tohoto přístupu znemožňuje poskytování podpory.</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 5 -->
+      <article id="cl-5" class="article-card accent-red">
+        <div class="article-head">
+          <h2>Čl. 5 – Výhrada práva na omezení systému do režimu „Pouze monitoring“</h2>
+          <span class="badge b-red">Bezpečnostní brzda</span>
+        </div>
+        <p>
+          Bezpečnost technologie má vždy absolutní přednost před automatizací a úsporami.
+        </p>
+        <div class="inline-alert alert-red">
+          <strong>Dodavatel si vyhrazuje právo — i po zakoupení a úhradě licence — kdykoliv jednostranně omezit fungování systému VYKY EMS výhradně na režim pasivního monitoringu (pouze čtení dat bez aktivního řízení střídače)</strong>, pokud zjistí, že instalace odběratele není zapojena nebo nakonfigurována správně (např. chybné měření toků, opakované výpadky komunikace se střídačem, nestandardní chování BMS či rizikové provozní stavy).
+        </div>
+        <p style="margin-top: 14px;">
+          Aktivní řízení bude obnoveno poté, co odběratel prostřednictvím své instalační firmy či elektrikáře závadu odstraní. Toto bezpečnostní omezení není vadou softwaru a nezakládá nárok na vrácení ceny licence.
+        </p>
+      </article>
+
+      <!-- ČLÁNEK 6 -->
+      <article id="cl-6" class="article-card">
+        <div class="article-head">
+          <h2>Čl. 6 – Hardware a záruka (Server mini)</h2>
+          <span class="badge b-cyan">Hardware</span>
+        </div>
+        <ul class="vop-list">
+          <li>Je-li součástí dodávky hardwarová jednotka (<strong>Server mini</strong>), vztahuje se na ni standardní zákonná záruka (<strong>24 měsíců</strong> pro spotřebitele; pro podnikatele/IČO dle občanského zákoníku <strong>12 měsíců</strong>, není-li ujednáno jinak).</li>
+          <li>Záruka se nevztahuje na závady způsobené přepětím v síti, výpadky napájení bez UPS, mechanickým poškozením, nevhodným umístěním (vlhkost, prach, extrémní teploty) nebo neodborným zásahem odběratele do hardwaru či operačního systému.</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 7 -->
+      <article id="cl-7" class="article-card accent-amber">
+        <div class="article-head">
+          <h2>Čl. 7 – Úpravy na míru, změny třetích stran a ceník podpory</h2>
+          <span class="badge b-amber tabular">1 000 Kč/hod</span>
+        </div>
+        <ul class="vop-list">
+          <li><strong>Rozsah základní licence:</strong> Zahrnuje instalaci a základní zprovoznění jádra EMS. Jakékoliv další individuální úpravy, rozšiřování funkcí (bojlery, tepelná čerpadla, bazény, EV, kotelny), přenastavení po změně hardwaru nebo konzultace nad rámec předání jsou účtovány hodinovou sazbou <strong>1 000 Kč/hod</strong>.</li>
+          <li><strong>Změny rozhraní třetích stran:</strong> Systém využívá externí rozhraní (API střídačů, Home Assistant, OTE, Solcast). Dodavatel neručí za funkčnost při změnách těchto rozhraní ze strany třetích osob. Případná úprava kódu vyvolaná změnou třetí strany není záruční vadou; Dodavatel ji v rámci možností zajistí v nejbližším možném termínu (případně formou placeného zásahu).</li>
+          <li><strong>Vlastní zásahy a aktualizace:</strong> Pokud odběratel samostatně aktualizuje Home Assistant, Node-RED, doplňky nebo upraví konfiguraci či kód a způsobí tím nefunkčnost EMS, obnova funkčnosti je řešena jako placená servisní konzultace (<strong>1 000 Kč/hod</strong>).</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 8 -->
+      <article id="cl-8" class="article-card">
+        <div class="article-head">
+          <h2>Čl. 8 – Licenční ujednání a autorská práva</h2>
+          <span class="badge b-cyan">1 odběrné místo</span>
+        </div>
+        <ul class="vop-list">
+          <li>Odběratel získává nevýhradní, nepřenosnou, časově neomezenou licenci k užívání softwarového řešení VYKY EMS výhradně pro <strong>jedno konkrétní odběrné místo</strong>.</li>
+          <li>Odběratel není oprávněn zdrojové kódy, flow v Node-RED, šablony ani dashboardy kopírovat, předávat, prodávat či jinak distribuovat třetím stranám nebo je instalovat na další odběrná místa bez písemného souhlasu Dodavatele.</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 9 -->
+      <article id="cl-9" class="article-card">
+        <div class="article-head">
+          <h2>Čl. 9 – Ochrana osobních údajů a provozní data</h2>
+          <span class="badge b-emerald">Lokální data &amp; GDPR</span>
+        </div>
+        <ul class="vop-list">
+          <li>Systém běží lokálně na hardwaru odběratele; provozní data z elektrárny i domácnosti zůstávají u odběratele.</li>
+          <li>Osobní a fakturační údaje odběratele zpracovává Dodavatel výhradně za účelem plnění smlouvy, fakturace a poskytování technické podpory v souladu s platnou legislativou (GDPR).</li>
+        </ul>
+      </article>
+
+      <!-- ČLÁNEK 10 -->
+      <article id="cl-10" class="article-card">
+        <div class="article-head">
+          <h2>Čl. 10 – Závěrečná ustanovení</h2>
+          <span class="badge b-cyan tabular">12. 12. 2026</span>
+        </div>
+        <ul class="vop-list">
+          <li>Právní vztahy těmito VOP neupravené se řídí právním řádem České republiky, zejména zákonem č. 89/2012 Sb., občanský zákoník.</li>
+          <li>Dodavatel si vyhrazuje právo tyto VOP přiměřeně aktualizovat; pro již uhrazené objednávky platí znění účinné v den úhrady faktury.</li>
+          <li>Tyto VOP nabývají účinnosti dnem <strong>12. 12. 2026</strong>.</li>
+        </ul>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       PATIČKA
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p>VYKY EMS • Všeobecné obchodní, licenční a servisní podmínky | Jan Vykysalý, IČO: 04004612</p>
+      <div class="footer-links">
+        <a href="index.html">← Zpět na hlavní web</a>
+        <a href="dokumentace.html">Dokumentace</a>
+        <a href="tel:+420774996629">774 996 629</a>
+        <a href="mailto:vyky81@gmail.com">vyky81@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JS — SCROLL-SPY PRO LEVÝ SIDEBAR A MOBILNÍ PILLS
+       ======================================================================== -->
+  <script>
+    (function () {
+      const articles = Array.from(document.querySelectorAll('.article-card[id]'));
+      const navLinks = Array.from(document.querySelectorAll('.toc-link, .mobile-pill'));
+
+      function setActive(id) {
+        navLinks.forEach((link) => {
+          const active = link.getAttribute('data-sec') === id;
+          link.classList.toggle('active', active);
+          if (active && link.classList.contains('mobile-pill')) {
+            link.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setActive(entry.target.id);
+              }
+            });
+          },
+          { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 }
+        );
+
+        articles.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</body>
+</html>

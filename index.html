@@ -4,30 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VYKY EMS 2 | Chytré řízení FVE v Home Assistantu</title>
-  <meta name="description" content="VYKY EMS 2 je chytrý EMS (Systém řízení energie) pro vaši fotovoltaiku v Home Assistantu. Průběžně vyhodnocuje burzu i počasí podle aktuálních podmínek bez měsíčních paušálů." />
+  <meta name="description" content="VYKY EMS 2 (Systém řízení energie) je chytrý mozek pro vaši domácí fotovoltaiku v Home Assistantu. Průběžné řízení v reálném čase podle burzy OTE, předpovědi Solcast a spotřeby domu bez měsíčních paušálů." />
 
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS — SMART-HOME DARK (HOME ASSISTANT DASHBOARD)
+       1. DESIGN TOKENS — SMART-HOME DARK (HOME ASSISTANT OBSIDIAN)
        ========================================================================== */
     :root {
       --bg-base: #090c12;
-      --bg-elevated: #0d111a;
+      --bg-elevated: #0e131d;
       --bg-card: #121722;
       --bg-card-hover: #171e2d;
 
-      --border-subtle: #1e293b;
+      --border-subtle: #1f2937;
       --border-medium: rgba(255, 255, 255, 0.14);
 
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
       --text-muted: #8b9bb4;
 
-      --cyan: #22d3ee;
-      --cyan-border: rgba(34, 211, 238, 0.36);
-      --cyan-glow: 0 0 26px -6px rgba(34, 211, 238, 0.36);
+      --cyan: #00e5ff;
+      --cyan-border: rgba(0, 229, 255, 0.38);
+      --cyan-glow: 0 0 26px -6px rgba(0, 229, 255, 0.4);
 
-      --blue: #1e90ff;
       --amber: #f59e0b;
       --amber-border: rgba(245, 158, 11, 0.36);
 
@@ -39,8 +38,9 @@
       --purple-soft: #c084fc;
       --purple-border: rgba(168, 85, 247, 0.36);
 
-      --coral: #f87171;
-      --coral-border: rgba(239, 68, 68, 0.36);
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --red-border: rgba(239, 68, 68, 0.36);
 
       --radius-card: 18px;
       --radius-tile: 14px;
@@ -151,7 +151,7 @@
     .sub-cyan { color: var(--cyan); }
     .sub-emerald { color: var(--emerald-soft); }
     .sub-amber { color: var(--amber); }
-    .sub-coral { color: var(--coral); }
+    .sub-red { color: var(--red-soft); }
     .sub-purple { color: var(--purple-soft); }
 
     .app-section-desc {
@@ -181,7 +181,7 @@
     }
 
     .cyan-accent-card {
-      background: linear-gradient(90deg, rgba(34, 211, 238, 0.14) 0%, rgba(18, 23, 34, 0.96) 46%);
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.14) 0%, rgba(18, 23, 34, 0.96) 46%);
       border: 1px solid var(--cyan-border);
       border-left: 4px solid var(--cyan);
       border-radius: var(--radius-tile);
@@ -194,9 +194,9 @@
       border-radius: var(--radius-tile);
     }
 
-    .tint-coral {
+    .tint-red {
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(18, 23, 34, 0.96) 100%);
-      border: 1px solid var(--coral-border);
+      border: 1px solid var(--red-border);
       border-radius: var(--radius-tile);
     }
 
@@ -207,7 +207,7 @@
     }
 
     .tint-cyan {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14) 0%, rgba(18, 23, 34, 0.96) 100%);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.14) 0%, rgba(18, 23, 34, 0.96) 100%);
       border: 1px solid var(--cyan-border);
       border-radius: var(--radius-tile);
     }
@@ -231,14 +231,14 @@
     }
 
     .btn-cyan {
-      background: linear-gradient(135deg, #22d3ee 0%, #1e90ff 100%);
+      background: linear-gradient(135deg, #00e5ff 0%, #0ea5e9 100%);
       color: #04101a;
-      box-shadow: 0 8px 26px -6px rgba(34, 211, 238, 0.5);
+      box-shadow: 0 8px 26px -6px rgba(0, 229, 255, 0.52);
     }
 
     .btn-cyan:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px -5px rgba(34, 211, 238, 0.65);
+      box-shadow: 0 12px 30px -5px rgba(0, 229, 255, 0.68);
     }
 
     .btn-glass {
@@ -291,12 +291,12 @@
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(18, 23, 34, 0.96));
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(18, 23, 34, 0.96));
       border: 1px solid var(--cyan-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 16px -4px rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 16px -4px rgba(0, 229, 255, 0.45);
       flex-shrink: 0;
     }
 
@@ -323,11 +323,11 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
     }
 
     .nav-links a {
-      font-size: 0.87rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-secondary);
       transition: color 0.2s ease;
@@ -341,12 +341,12 @@
       color: var(--cyan);
       padding: 5px 11px;
       border-radius: var(--radius-pill);
-      background: rgba(34, 211, 238, 0.1);
+      background: rgba(0, 229, 255, 0.1);
       border: 1px solid var(--cyan-border);
     }
 
     .nav-links a.nav-doc-link:hover {
-      background: rgba(34, 211, 238, 0.18);
+      background: rgba(0, 229, 255, 0.18);
     }
 
     .nav-actions {
@@ -398,14 +398,14 @@
     }
 
     /* ==========================================================================
-       4. HERO SEKCE + 3 WOW KARTY + HA DASHBOARD KARTA
+       4. HERO SEKCE + 4 PILÍŘE + 3 WOW KARTY + HA DASHBOARD KARTA
        ========================================================================== */
     .hero {
       padding: 62px 0 82px;
       position: relative;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 46% 42% at 14% 18%, rgba(34, 211, 238, 0.11), transparent 65%),
+        radial-gradient(ellipse 46% 42% at 14% 18%, rgba(0, 229, 255, 0.11), transparent 65%),
         radial-gradient(ellipse 48% 48% at 86% 36%, rgba(168, 85, 247, 0.11), transparent 65%),
         radial-gradient(ellipse 44% 40% at 70% 82%, rgba(16, 185, 129, 0.09), transparent 65%);
     }
@@ -449,20 +449,12 @@
     }
 
     .hero h1 .hl-cyan {
-      background: linear-gradient(90deg, #22d3ee 0%, #38bdf8 55%, #34d399 100%);
+      background: linear-gradient(90deg, #00e5ff 0%, #38bdf8 55%, #34d399 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    .hero-subtitle {
-      font-size: 1.02rem;
-      color: var(--text-secondary);
-      margin-bottom: 24px;
-      max-width: 600px;
-    }
-
-    /* 4 pilíře přímo v Hero sekci */
     .hero-pillars-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -502,6 +494,13 @@
       font-size: 0.75rem;
       font-weight: 800;
       flex-shrink: 0;
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      max-width: 600px;
     }
 
     .hero-cta-group {
@@ -561,7 +560,7 @@
       background: linear-gradient(180deg, #131926 0%, #0e131e 100%);
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
-      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 42px -18px rgba(34, 211, 238, 0.24);
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.85), 0 0 42px -18px rgba(0, 229, 255, 0.24);
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -682,7 +681,75 @@
     }
 
     /* ==========================================================================
-       5. ČTYŘI PILÍŘE SYSTÉMU EMS 2
+       5. SEKCE HUD (#hud)
+       ========================================================================== */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .hud-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hud-card.hud-primary {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.13) 0%, rgba(18, 23, 34, 0.97) 52%);
+      border: 1px solid var(--cyan-border);
+      border-left: 4px solid var(--cyan);
+      box-shadow: var(--shadow-card), var(--cyan-glow);
+    }
+
+    .hud-card.hud-depth {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.11) 0%, rgba(18, 23, 34, 0.97) 52%);
+      border: 1px solid var(--purple-border);
+      border-left: 4px solid var(--purple);
+    }
+
+    .hud-layer-badge {
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-card h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hud-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .hud-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hud-pill {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid var(--border-medium);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       6. ČTYŘI PILÍŘE SYSTÉMU EMS 2 (#pilire)
        ========================================================================== */
     .pillars-grid {
       display: grid;
@@ -703,9 +770,9 @@
       transform: translateY(-4px);
     }
 
+    .pillar-card.accent-purple { border-top: 3px solid var(--purple); }
     .pillar-card.accent-amber { border-top: 3px solid var(--amber); }
     .pillar-card.accent-emerald { border-top: 3px solid var(--emerald); }
-    .pillar-card.accent-purple { border-top: 3px solid var(--purple); }
     .pillar-card.accent-cyan { border-top: 3px solid var(--cyan); }
 
     .pillar-icon {
@@ -758,7 +825,7 @@
     }
 
     /* ==========================================================================
-       6. JAK TO FUNGUJE (PRO LAIKY / TECHNICKÁ SPECIFIKACE)
+       7. JAK TO FUNGUJE (PRO LAIKY / TECHNICKÁ SPECIFIKACE)
        ========================================================================== */
     .how-bar {
       display: flex;
@@ -796,9 +863,9 @@
     }
 
     .pill-tab.active {
-      background: linear-gradient(135deg, #22d3ee 0%, #1e90ff 100%);
+      background: linear-gradient(135deg, #00e5ff 0%, #0ea5e9 100%);
       color: #04101a;
-      box-shadow: 0 4px 14px -2px rgba(34, 211, 238, 0.45);
+      box-shadow: 0 4px 14px -2px rgba(0, 229, 255, 0.45);
     }
 
     .tab-panel {
@@ -872,13 +939,12 @@
       margin-top: 14px;
       padding: 11px 13px;
       border-radius: var(--radius-sm);
-      background: rgba(34, 211, 238, 0.08);
+      background: rgba(0, 229, 255, 0.08);
       border: 1px solid var(--cyan-border);
       font-size: 0.84rem;
       color: #e0f2fe;
     }
 
-    /* Technická záložka */
     .tech-arch {
       padding: 22px 24px;
       margin-bottom: 18px;
@@ -924,7 +990,7 @@
       justify-content: center;
       font-size: 0.78rem;
       font-weight: 800;
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(0, 229, 255, 0.14);
       color: var(--cyan);
       border: 1px solid var(--cyan-border);
       flex-shrink: 0;
@@ -959,7 +1025,61 @@
     }
 
     /* ==========================================================================
-       7. UKÁZKY Z APLIKACE & ROZŠÍŘENÍ (REÁLNÉ SCREENY + LIGHTBOX + FALLBACK)
+       8. OKRAJOVÉ STAVY (#odolnost)
+       ========================================================================== */
+    .edge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .edge-card {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 3px solid var(--cyan);
+    }
+
+    .edge-card.e-amber { border-left-color: var(--amber); }
+    .edge-card.e-red { border-left-color: var(--red); }
+    .edge-card.e-purple { border-left-color: var(--purple); }
+    .edge-card.e-emerald { border-left-color: var(--emerald); }
+    .edge-card.e-cyan { border-left-color: var(--cyan); }
+
+    .edge-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .edge-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .edge-card h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #ffffff;
+    }
+
+    .edge-card p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.56;
+    }
+
+    /* ==========================================================================
+       9. UKÁZKY Z APLIKACE & ROZŠÍŘENÍ (16:10 THUMBNAIL + FULL LIGHTBOX)
        ========================================================================== */
     .showcase-grid {
       display: grid;
@@ -967,28 +1087,20 @@
       gap: 20px;
     }
 
-    .showcase-grid-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .showcase-grid-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
-
     .shot-card {
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      cursor: zoom-in;
     }
 
     .shot-frame {
       position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
       background: #0b0f17;
       border-bottom: 1px solid var(--border-subtle);
-      height: 420px;
-      padding: 12px;
       overflow: hidden;
-      cursor: zoom-in;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -997,79 +1109,35 @@
     .shot-frame img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      border-radius: 8px;
-      cursor: zoom-in;
-      transition: transform 0.25s ease;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.28s ease;
     }
 
     .shot-card:hover .shot-frame img {
-      transform: scale(1.02);
+      transform: scale(1.03);
     }
 
     .shot-zoom-badge {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
-      padding: 5px 12px;
+      bottom: 10px;
+      right: 10px;
+      padding: 4px 11px;
       border-radius: var(--radius-pill);
-      background: rgba(9, 12, 18, 0.88);
+      background: rgba(9, 12, 18, 0.86);
       border: 1px solid var(--border-medium);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-primary);
-      opacity: 0.85;
+      opacity: 0.82;
       transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      pointer-events: none;
     }
 
-    .shot-frame:hover .shot-zoom-badge {
+    .shot-card:hover .shot-zoom-badge {
       opacity: 1;
       border-color: var(--cyan);
       color: var(--cyan);
-    }
-
-    .shot-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      gap: 8px;
-      width: 100%;
-      height: 100%;
-      background:
-        radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.08), transparent 65%),
-        #0a0e16;
-    }
-
-    .shot-frame.is-missing {
-      cursor: default;
-    }
-
-    .shot-frame.is-missing img,
-    .shot-frame.is-missing .shot-zoom-badge {
-      display: none;
-    }
-
-    .shot-frame.is-missing .shot-fallback {
-      display: flex;
-    }
-
-    .shot-file-chip {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(34, 211, 238, 0.1);
-      color: var(--cyan);
-      border: 1px solid var(--cyan-border);
-    }
-
-    .shot-fallback small {
-      font-size: 0.75rem;
-      color: var(--text-muted);
     }
 
     .shot-body {
@@ -1078,7 +1146,7 @@
     }
 
     .shot-body h3 {
-      font-size: 1.03rem;
+      font-size: 1.02rem;
       font-weight: 800;
       margin-bottom: 6px;
     }
@@ -1089,7 +1157,7 @@
     }
 
     /* ==========================================================================
-       8. CENÍK
+       10. CENÍK + HVĚZDIČKOVÁ POZNÁMKA POD CENÍKEM
        ========================================================================== */
     .pricing-grid {
       display: grid;
@@ -1105,7 +1173,7 @@
     }
 
     .price-card.featured {
-      background: linear-gradient(180deg, rgba(34, 211, 238, 0.1) 0%, rgba(18, 23, 34, 0.97) 42%);
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.1) 0%, rgba(18, 23, 34, 0.97) 42%);
       border: 1.5px solid var(--cyan);
       box-shadow: var(--shadow-card), var(--cyan-glow);
     }
@@ -1114,7 +1182,7 @@
       align-self: flex-start;
       padding: 4px 11px;
       border-radius: var(--radius-pill);
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(0, 229, 255, 0.14);
       border: 1px solid var(--cyan-border);
       color: var(--cyan);
       font-size: 0.7rem;
@@ -1186,7 +1254,7 @@
     }
 
     .chk { color: var(--emerald-soft); font-weight: 800; flex-shrink: 0; }
-    .crs { color: var(--coral); font-weight: 800; flex-shrink: 0; }
+    .crs { color: var(--red-soft); font-weight: 800; flex-shrink: 0; }
 
     .ems3-note {
       margin-top: 16px;
@@ -1199,8 +1267,36 @@
       color: #e9d5ff;
     }
 
+    /* Hvězdičková poznámka pod ceníkem */
+    .pricing-footnote {
+      margin-top: 26px;
+      padding: 16px 20px;
+      border-radius: var(--radius-tile);
+      background: rgba(18, 23, 34, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--amber);
+      font-size: 0.86rem;
+      line-height: 1.58;
+      color: var(--text-secondary);
+    }
+
+    .pricing-footnote strong {
+      color: var(--amber);
+    }
+
+    .pricing-footnote a {
+      color: var(--cyan);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .pricing-footnote a:hover {
+      color: #ffffff;
+    }
+
     /* ==========================================================================
-       9. FAQ AKORDEON
+       11. FAQ AKORDEON
        ========================================================================== */
     .faq-list {
       max-width: 820px;
@@ -1260,8 +1356,15 @@
       color: var(--text-secondary);
     }
 
+    .faq-inner a {
+      color: var(--cyan);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     /* ==========================================================================
-       10. ZÁVĚREČNÉ CTA & PATIČKA
+       12. ZÁVĚREČNÉ CTA & PATIČKA
        ========================================================================== */
     .cta-box {
       padding: 52px 34px;
@@ -1269,7 +1372,7 @@
       border-radius: 22px;
       background:
         radial-gradient(ellipse 60% 70% at 20% 0%, rgba(16, 185, 129, 0.16), transparent 60%),
-        radial-gradient(ellipse 60% 70% at 80% 100%, rgba(34, 211, 238, 0.14), transparent 60%),
+        radial-gradient(ellipse 60% 70% at 80% 100%, rgba(0, 229, 255, 0.14), transparent 60%),
         var(--bg-card);
       border: 1px solid var(--cyan-border);
       box-shadow: var(--shadow-card), var(--cyan-glow);
@@ -1286,7 +1389,37 @@
       font-size: 0.98rem;
       color: var(--text-secondary);
       max-width: 580px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
+    }
+
+    .philosophy-box {
+      max-width: 720px;
+      margin: 22px auto 28px;
+      padding: 18px 22px;
+      text-align: left;
+      border-radius: var(--radius-tile);
+      background: rgba(9, 12, 18, 0.72);
+      border: 1px solid var(--cyan-border);
+      border-left: 4px solid var(--cyan);
+    }
+
+    .philosophy-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .philosophy-box p {
+      margin: 0;
+      max-width: none;
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: var(--text-secondary);
     }
 
     .cta-btns {
@@ -1315,7 +1448,7 @@
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 18px;
     }
 
     .footer-links a:hover {
@@ -1328,7 +1461,7 @@
     }
 
     /* ==========================================================================
-       11. LIGHTBOX MODAL PRO ZVĚTŠENÍ SCREENSHOTŮ
+       13. LIGHTBOX MODAL PRO ZVĚTŠENÍ SCREENSHOTŮ
        ========================================================================== */
     .lightbox {
       position: fixed;
@@ -1341,7 +1474,7 @@
       align-items: flex-start;
       justify-content: center;
       overflow-y: auto;
-      padding: 56px 20px 36px;
+      padding: 58px 20px 40px;
     }
 
     .lightbox.open {
@@ -1355,7 +1488,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       margin: auto;
     }
 
@@ -1368,11 +1501,18 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
     }
 
-    .lightbox-caption {
-      font-size: 0.94rem;
-      font-weight: 600;
+    .lightbox-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .lightbox-desc {
+      font-size: 0.9rem;
       color: var(--text-secondary);
       text-align: center;
+      max-width: 680px;
     }
 
     .lightbox-close {
@@ -1398,9 +1538,9 @@
     }
 
     /* ==========================================================================
-       12. RESPONZIVITA
+       14. RESPONZIVITA
        ========================================================================== */
-    @media (max-width: 1040px) {
+    @media (max-width: 1120px) {
       .nav-links,
       .nav-actions .btn {
         display: none;
@@ -1413,14 +1553,14 @@
 
     @media (max-width: 980px) {
       .hero-grid,
+      .hud-grid,
       .pillars-grid,
       .pricing-grid {
         grid-template-columns: 1fr;
       }
 
       .showcase-grid,
-      .showcase-grid-2,
-      .showcase-grid-3 {
+      .edge-grid {
         grid-template-columns: repeat(2, 1fr);
       }
 
@@ -1436,14 +1576,9 @@
     @media (max-width: 820px) {
       .tech-grid,
       .showcase-grid,
-      .showcase-grid-2,
-      .showcase-grid-3,
+      .edge-grid,
       .laic-grid {
         grid-template-columns: 1fr;
-      }
-
-      .shot-frame {
-        height: 340px;
       }
 
       .laic-card.span-2 {
@@ -1499,7 +1634,7 @@
       <a href="#" class="brand" aria-label="VYKY EMS 2">
         <span class="brand-mark">
           <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
-            <polygon points="14,2 24,8 24,20 14,26 4,20 4,8" fill="#090c12" stroke="#22d3ee" stroke-width="2" />
+            <polygon points="14,2 24,8 24,20 14,26 4,20 4,8" fill="#090c12" stroke="#00e5ff" stroke-width="2" />
             <polyline points="8,14 11,14 13,9.5 15.5,18.5 17.5,14 20,14" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </span>
@@ -1510,10 +1645,11 @@
       </a>
 
       <nav class="nav-links" aria-label="Hlavní navigace">
-        <a href="#pilire">Pilíře</a>
+        <a href="#hud">Přehled HUD</a>
+        <a href="#pilire">4 pilíře</a>
         <a href="#jak-to-funguje">Jak to funguje</a>
+        <a href="#odolnost">Reálný provoz</a>
         <a href="#ukazky">Ukázky</a>
-        <a href="#rozsireni">Rozšíření</a>
         <a href="#cenik">Ceník</a>
         <a href="#faq">FAQ</a>
         <a href="dokumentace.html" class="nav-doc-link">Dokumentace</a>
@@ -1532,10 +1668,11 @@
     </div>
 
     <div id="mobile-menu" class="mobile-menu">
-      <a href="#pilire" class="m-link">Pilíře</a>
+      <a href="#hud" class="m-link">Přehled HUD</a>
+      <a href="#pilire" class="m-link">4 pilíře</a>
       <a href="#jak-to-funguje" class="m-link">Jak to funguje</a>
+      <a href="#odolnost" class="m-link">Reálný provoz</a>
       <a href="#ukazky" class="m-link">Ukázky</a>
-      <a href="#rozsireni" class="m-link">Rozšíření</a>
       <a href="#cenik" class="m-link">Ceník</a>
       <a href="#faq" class="m-link">FAQ</a>
       <a href="dokumentace.html" class="m-link m-doc">Dokumentace →</a>
@@ -1545,7 +1682,7 @@
 
   <main>
     <!-- ======================================================================
-         2. HERO SEKCE + 3 WOW KARTY + HA DASHBOARD KARTA
+         2. HERO SEKCE + 4 PILÍŘE + 3 WOW KARTY + HA DASHBOARD KARTA
          ====================================================================== -->
     <section class="hero">
       <div class="container hero-grid">
@@ -1563,7 +1700,7 @@
           <div class="hero-pillars-grid" aria-label="4 pilíře systému VYKY EMS 2">
             <div class="hero-pillar-chip">
               <span class="hero-pillar-num" style="background: rgba(168, 85, 247, 0.16); color: var(--purple-soft); border: 1px solid var(--purple-border);">1</span>
-              <span>Cena na burze (Spot)</span>
+              <span>Cena na burze (Spot OTE)</span>
             </div>
             <div class="hero-pillar-chip">
               <span class="hero-pillar-num" style="background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid var(--amber-border);">2</span>
@@ -1574,13 +1711,13 @@
               <span>Historická spotřeba domu</span>
             </div>
             <div class="hero-pillar-chip">
-              <span class="hero-pillar-num" style="background: rgba(34, 211, 238, 0.16); color: var(--cyan); border: 1px solid var(--cyan-border);">4</span>
+              <span class="hero-pillar-num" style="background: rgba(0, 229, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan-border);">4</span>
               <span>Uživatelské preference</span>
             </div>
           </div>
 
           <p class="hero-subtitle">
-            <strong>VYKY EMS 2 (Systém řízení energie)</strong> je chytrý mozek pro vaši domácí elektrárnu. Průběžně podle aktuálních podmínek vyhodnocuje trh, počasí i spotřebu a řídí FVE za vás – bez měsíčních paušálů.
+            <strong>VYKY EMS 2 (Systém řízení energie)</strong> je chytrý mozek pro vaši domácí elektrárnu. Průběžně v reálném čase podle aktuálních podmínek vyhodnocuje burzu, počasí i spotřebu domu a řídí FVE za vás – bez měsíčních paušálů.
           </p>
 
           <div class="hero-cta-group">
@@ -1615,7 +1752,7 @@
                 </svg>
               </div>
               <div class="wow-title">Ochrana před zápornými cenami</div>
-              <div class="wow-desc">Okamžité zastavení přetoků i cílený zisk při hluboce záporných cenách.</div>
+              <div class="wow-desc">Okamžité zastavení přetoků i zisk v režimu GOLD.</div>
             </div>
 
             <div class="tint-cyan wow-card">
@@ -1628,7 +1765,7 @@
                 </svg>
               </div>
               <div class="wow-title">Pouze 2 tlačítka a 4 posuvníky</div>
-              <div class="wow-desc">Jednoduché ovládání v mobilu, které pochopí celá rodina.</div>
+              <div class="wow-desc">Jednoduché ovládání v mobilu pro celou rodinu.</div>
             </div>
           </div>
         </div>
@@ -1652,15 +1789,15 @@
 
           <div class="kpi-grid-3">
             <div class="tint-emerald kpi-tile">
-              <div class="kpi-label" style="color: var(--emerald-soft);">Výroba Dnes</div>
+              <div class="kpi-label" style="color: var(--emerald-soft);">Výroba</div>
               <div class="kpi-val tabular" style="color: var(--emerald-soft);">17,9 <span class="kpi-unit">kWh</span></div>
             </div>
-            <div class="tint-coral kpi-tile">
-              <div class="kpi-label" style="color: var(--coral);">Nákup Dnes</div>
-              <div class="kpi-val tabular" style="color: var(--coral);">8,0 <span class="kpi-unit">kWh</span></div>
+            <div class="tint-red kpi-tile">
+              <div class="kpi-label" style="color: var(--red-soft);">Nákup</div>
+              <div class="kpi-val tabular" style="color: var(--red-soft);">8,0 <span class="kpi-unit">kWh</span></div>
             </div>
             <div class="tint-purple kpi-tile">
-              <div class="kpi-label" style="color: var(--purple-soft);">Export Dnes</div>
+              <div class="kpi-label" style="color: var(--purple-soft);">Export</div>
               <div class="kpi-val tabular" style="color: var(--purple-soft);">0,1 <span class="kpi-unit">kWh</span></div>
             </div>
           </div>
@@ -1684,17 +1821,61 @@
     </section>
 
     <!-- ======================================================================
-         3. ČTYŘI PILÍŘE SYSTÉMU EMS 2
+         3. SEKCE HUD: PŘEHLED BEZ ZAHLCENÍ (#hud)
          ====================================================================== -->
-    <section id="pilire" class="section section-alt">
+    <section id="hud" class="section section-alt">
       <div class="container">
         <div class="app-section-head">
-          <h2 class="app-section-title">4 PILÍŘE SYSTÉMU VYKY EMS 2</h2>
+          <h2 class="app-section-title">PŘEHLED BEZ ZAHLCENÍ: VYSOCE EFEKTIVNÍ HUD</h2>
+          <div class="app-section-sub sub-cyan">Obrovská přidaná hodnota hned na první pohled</div>
+          <p class="app-section-desc">
+            Nejste zahlceni desítkami posuvníků a grafů ve chvíli, kdy se chcete jen rychle podívat na kameru u brány, zkontrolovat zítřejší slunce nebo zjistit, jestli se v noci bude nabíjet baterie.
+          </p>
+        </div>
+
+        <div class="hud-grid">
+          <article class="ha-card hud-card hud-primary">
+            <span class="hud-layer-badge" style="background: rgba(0, 229, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan-border);">Vrstva 1 • Každodenní kokpit</span>
+            <h3>Hlavní HUD na jeden pohled</h3>
+            <p>
+              Čistý přehledový kokpit pro každodenní život celé rodiny. Otevřete mobil a během jediné vteřiny vidíte přesně to podstatné — stav baterie, aktuální spot, solární predikci i kameru s bránou.
+            </p>
+            <div class="hud-pills">
+              <span class="hud-pill">Kamera &amp; brána</span>
+              <span class="hud-pill">Stav baterie (SOC)</span>
+              <span class="hud-pill">Zítřejší předpověď slunce</span>
+              <span class="hud-pill">Nákup / Prodej / Klid</span>
+            </div>
+          </article>
+
+          <article class="ha-card hud-card hud-depth">
+            <span class="hud-layer-badge" style="background: rgba(168, 85, 247, 0.16); color: var(--purple-soft); border: 1px solid var(--purple-border);">Vrstva 2 • Pod kapotou</span>
+            <h3>Detail do hloubky jen tehdy, když ho chcete</h3>
+            <p>
+              Pokročilá data, posuvníky, konfigurace jádra, grafy OTE, kotelna, relé nebo semafor spotřebičů jsou přehledně rozdělené v podzáložkách. Přesně tolik záložek, kolik jich konkrétní uživatel potřebuje.
+            </p>
+            <div class="hud-pills">
+              <span class="hud-pill">Konfigurace jádra</span>
+              <span class="hud-pill">Kotelna &amp; AKU</span>
+              <span class="hud-pill">Relé &amp; vytěžování</span>
+              <span class="hud-pill">Spotřebiče &amp; grafy OTE</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. ČTYŘI PILÍŘE VYKY EMS 2 (#pilire)
+         ====================================================================== -->
+    <section id="pilire" class="section">
+      <div class="container">
+        <div class="app-section-head">
+          <h2 class="app-section-title">ČTYŘI PILÍŘE VYKY EMS 2</h2>
           <div class="app-section-sub sub-cyan">Na čem stojí automatické řízení vaší elektrárny</div>
         </div>
 
         <div class="pillars-grid">
-          <!-- Pilíř 1: Cena na burze -->
           <article class="pillar-card accent-purple">
             <div class="pillar-icon" style="color: var(--purple-soft);">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1702,10 +1883,10 @@
                 <polyline points="16 7 22 7 22 13" />
               </svg>
             </div>
-            <span class="pillar-tag" style="color: var(--purple-soft);">Pilíř 1 • Spotový trh OTE</span>
+            <span class="pillar-tag" style="color: var(--purple-soft);">Pilíř 1 • Burza &amp; Arbitráž</span>
             <h3>Cena na burze (Spot OTE)</h3>
             <p>
-              Reaguje průběžně v reálném čase podle aktuálních cen na burze OTE. Nakupuje v nejlevnějších oknech, prodává ve špičkách a chrání vás před ztrátou.
+              Reaguje v reálném čase na vývoj cen elektřiny. Nakupuje jen v nejlevnějších oknech, prodává ve špičkách a chrání vás před ztrátou při záporných cenách.
             </p>
             <ul class="pillar-list">
               <li><span style="color:var(--purple-soft)">●</span> <strong>Stop pod 0 Kč:</strong> okamžité zastavení přetoků při záporných cenách.</li>
@@ -1713,7 +1894,6 @@
             </ul>
           </article>
 
-          <!-- Pilíř 2: Předpověď osvitu -->
           <article class="pillar-card accent-amber">
             <div class="pillar-icon" style="color: var(--amber);">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1721,18 +1901,17 @@
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
               </svg>
             </div>
-            <span class="pillar-tag" style="color: var(--amber);">Pilíř 2 • Solární předpověď</span>
+            <span class="pillar-tag" style="color: var(--amber);">Pilíř 2 • Solární predikce</span>
             <h3>Předpověď osvitu (Solcast)</h3>
             <p>
-              Dynamická rezerva baterie podle počasí: <strong>Panic</strong> (80 % / &le; 6 kWh), <strong>Winter</strong> (70 % / &le; 12 kWh), <strong>Cloudy</strong> (60 % / &le; 18 kWh) a <strong>Sunny</strong> (50 %).
+              Systém vidí na oblohu dopředu a automaticky přepíná dynamické režimy od slunečného dne až po zimní krizovku.
             </p>
             <ul class="pillar-list">
-              <li><span style="color:var(--amber)">●</span> Má svítit? Nechá v baterii místo pro energii zdarma ze střechy.</li>
-              <li><span style="color:var(--amber)">●</span> <strong>Reality Check v 11:00:</strong> slunce nedorazilo? Okamžitý přechod do bezpečného režimu.</li>
+              <li><span style="color:var(--amber)">●</span> <strong>Dynamické režimy:</strong> Panic (80 %), Winter (70 %), Cloudy (60 %), Sunny (50 %).</li>
+              <li><span style="color:var(--amber)">●</span> <strong>Reality Check v 11:00:</strong> slunce nedorazilo? Okamžitý přechod do ochranného režimu.</li>
             </ul>
           </article>
 
-          <!-- Pilíř 3: Historická spotřeba domu -->
           <article class="pillar-card accent-emerald">
             <div class="pillar-icon" style="color: var(--emerald-soft);">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1744,15 +1923,14 @@
             <span class="pillar-tag" style="color: var(--emerald-soft);">Pilíř 3 • Reálná bilance</span>
             <h3>Historická spotřeba domu</h3>
             <p>
-              Systém se učí reálnou spotřebu vaší domácnosti (očištěnou od vytěžování přebytků), aby přesně věděl, kolik energie dům skutečně potřebuje.
+              Pracuje s očištěnou spotřebou domu bez zkreslení přetoky do bojleru nebo akumulačních nádrží, takže přesně ví, kolik energie dům skutečně potřebuje.
             </p>
             <ul class="pillar-list">
-              <li><span style="color:var(--emerald-soft)">●</span> <strong>Výpočet deficitu:</strong> přesně spočítá, kolik kWh bude chybět, a dokoupí jen to nutné.</li>
-              <li><span style="color:var(--emerald-soft)">●</span> <strong>Bezpečná rezerva:</strong> drží dostatek energie pro klidné přežití noci a drahých špiček.</li>
+              <li><span style="color:var(--emerald-soft)">●</span> <strong>Přesný výpočet deficitu:</strong> dokoupí přesně tolik kWh, kolik bude chybět.</li>
+              <li><span style="color:var(--emerald-soft)">●</span> <strong>Pohotovostní rezerva:</strong> bezpečné přežití přes noc i drahé špičky.</li>
             </ul>
           </article>
 
-          <!-- Pilíř 4: Uživatelské preference -->
           <article class="pillar-card accent-cyan">
             <div class="pillar-icon" style="color: var(--cyan);">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1765,11 +1943,11 @@
             <span class="pillar-tag" style="color: var(--cyan);">Pilíř 4 • Vy jste šéfem</span>
             <h3>Uživatelské preference</h3>
             <p>
-              Jednoduché ovládání v mobilu na <strong>1 tlačítko a 2 posuvníky</strong> pro nákup a prodej. Automat vás nikdy nepřetlačuje.
+              Pouze 2 tlačítka a 4 posuvníky bez jakéhokoliv zásahu do kódu. Systém respektuje váš zásah a nikdy se s vámi nepřetlačuje.
             </p>
             <ul class="pillar-list">
-              <li><span style="color:var(--cyan)">●</span> <strong>12h manuální zámek (Touch-Lock):</strong> ruční posun okamžitě převezme velení na 12 hodin.</li>
-              <li><span style="color:var(--cyan)">●</span> <strong>Záložka Konfigurace:</strong> nastavení koeficientů bez zásahu do kódu včetně slovníčku pojmů.</li>
+              <li><span style="color:var(--cyan)">●</span> <strong>12h Touch-Lock:</strong> ruční posun okamžitě převezme velení na 12 hodin.</li>
+              <li><span style="color:var(--cyan)">●</span> <strong>Záložka Konfigurace:</strong> nastavení všech koeficientů včetně slovníčku pojmů.</li>
             </ul>
           </article>
         </div>
@@ -1777,13 +1955,13 @@
     </section>
 
     <!-- ======================================================================
-         4. JAK TO FUNGUJE (PRO LAIKY / TECHNICKÁ SPECIFIKACE)
+         5. JAK TO FUNGUJE (#jak-to-funguje)
          ====================================================================== -->
-    <section id="jak-to-funguje" class="section">
+    <section id="jak-to-funguje" class="section section-alt">
       <div class="container">
         <div class="how-bar">
           <div class="app-section-head">
-            <h2 class="app-section-title">JAK TO FUNGUJE</h2>
+            <h2 class="app-section-title">CHYTRÁ LOGIKA, KTERÉ POROZUMÍ KAŽDÝ</h2>
             <div class="app-section-sub sub-emerald">Srozumitelně pro laiky i do detailu pro techniky</div>
           </div>
 
@@ -1836,8 +2014,8 @@
               <span class="laic-emoji" aria-hidden="true">🛠️</span>
               <h3>Hlídáme zdraví techniky a záporné ceny</h3>
               <ul>
-                <li><strong>Stop přetokům pod 0 Kč:</strong> Okamžité zastavení prodeje do sítě.</li>
-                <li><strong>Lázně pro baterii:</strong> Jednou za 14–17 dní srovná články na 100 % — když není dobrá cena, počká si na víkend a rozumnou cenu, ale při překročení 21 dní nabije za nejlevnější cenu.</li>
+                <li><strong>Stop pod 0 Kč:</strong> Okamžité zastavení prodeje do sítě.</li>
+                <li><strong>Lázně pro baterii:</strong> Jednou za 14–17 dní srovná články na 100 % — při nevýhodné ceně počká na víkend a rozumnou cenu, po překročení 21 dní nabije v nejlevnějším okně dne.</li>
                 <li><strong>Oťukávač bojlerů:</strong> Zkouší zapínat bojler při záporných cenách, vybudí střídač k výrobě z přebytků a hlídá odběr.</li>
               </ul>
             </article>
@@ -1846,10 +2024,10 @@
               <span class="laic-emoji" aria-hidden="true">🎮</span>
               <h3>Vy jste pořád šéfem</h3>
               <p style="margin-bottom: 10px;">
-                Ovládání zvládne každý během vteřiny — <strong>1 hlavní vypínač a 2 posuvníky</strong> pro nákup a prodej. Ruční posun aktivuje <strong>12hodinový manuální režim</strong> (automat vás nepřetlačuje) a po 12 hodinách se sám vrátí do automatu.
+                Ruční posun slideru okamžitě aktivuje <strong>12hodinový manuální režim (Touch-Lock)</strong> — automat vás nepřetlačuje a po 12 hodinách se sám vrátí k automatice.
               </p>
               <p>
-                Záložka <strong>Konfigurace</strong> vám umožní nastavit jádro programu a jeho koeficienty <strong>bez zásahu do kódu</strong>. Přidáte baterii? Posuvníkem ji nastavíte. Zlevnili jste si distribuci? Posuvníkem ji nastavíte. Konfigurace je na přání – pro každého může být jiná.
+                Záložka <strong>Konfigurace</strong> vám umožní nastavit jádro programu a jeho koeficienty <strong>bez zásahu do kódu</strong> — přidáte baterii nebo změníte distribuci, stačí pohnout posuvníkem. Konfigurace je na přání a pro každý dům může být jiná.
               </p>
             </article>
           </div>
@@ -1860,54 +2038,35 @@
           <div class="cyan-accent-card tech-arch">
             <h3>Architektura systému VYKY EMS 2 (Home Assistant)</h3>
             <p>
-              Plně automatizovaný <strong>EMS (Systém řízení energie)</strong> postavený na platformě <strong>Home Assistant</strong>. Dynamicky řídí střídače <strong>Deye / Solax / GoodWe</strong> a bateriové úložiště v reálném čase podle aktuálních podmínek na základě 4 proměnných: <em>Cena na burze (Spot OTE)</em>, <em>Předpověď osvitu (Solcast)</em>, <em>Historická spotřeba domu</em> a <em>Uživatelské preference</em>.
+              Plně lokální <strong>EMS (Systém řízení energie)</strong> nad platformou <strong>Home Assistant</strong>. Průběžně v reálném čase podle aktuálních podmínek řídí střídače <strong>Deye / Solax / GoodWe</strong> a bateriové úložiště na základě 4 pilířů: <em>Spot OTE</em>, <em>Solcast</em>, <em>Historická spotřeba domu</em> a <em>Uživatelské preference</em>.
             </p>
           </div>
 
           <div class="tech-grid">
             <div class="ha-card tech-card">
               <h3><span class="tech-num">1</span> Strategické režimy (Prediktivní Target SOC)</h3>
-              <ul class="tech-list">
-                <li><strong>Panika</strong> (&le; 6 kWh) &rarr; <strong>80 %</strong></li>
-                <li><strong>Zima</strong> (&le; 12 kWh) &rarr; <strong>70 %</strong></li>
-                <li><strong>Oblačno</strong> (&le; 18 kWh) &rarr; <strong>60 %</strong></li>
-                <li><strong>Slunce</strong> (&gt; 18 kWh) &rarr; <strong>50 %</strong></li>
-                <li><strong>Reality Check (11:00):</strong> při zaostání výroby za plánem vynutí režim <strong>Panika</strong>.</li>
+              <ul class="tech-list tabular">
+                <li><strong>Panic</strong> (&le; 6 kWh) &rarr; <strong>80 %</strong></li>
+                <li><strong>Winter</strong> (&le; 12 kWh) &rarr; <strong>70 %</strong></li>
+                <li><strong>Cloudy</strong> (&le; 18 kWh) &rarr; <strong>60 %</strong></li>
+                <li><strong>Sunny</strong> (&gt; 18 kWh) &rarr; <strong>50 %</strong></li>
+                <li><strong>Reality Check v 11:00:</strong> pod 25 % plánu vynutí ochranný režim <strong>Panic</strong>.</li>
               </ul>
             </div>
 
             <div class="ha-card tech-card">
-              <h3><span class="tech-num">2</span> Logika nákupu (Peak Shield &amp; Battery Freeze)</h3>
-              <ul class="tech-list">
-                <li><strong>Peak Shield:</strong> dynamický výběr nejlevnějších oken OTE před drahými špičkami.</li>
-                <li><strong>Battery Freeze:</strong> zamčení rezervy baterie v neutrálním okně před drahou špičkou.</li>
-                <li><strong>Ranní / večerní ochrana:</strong> včasné dobití baterie podle spotřeby domu.</li>
-              </ul>
-            </div>
-
-            <div class="ha-card tech-card">
-              <h3><span class="tech-num">3</span> Logika prodeje (Arbitráž &amp; Export)</h3>
-              <ul class="tech-list">
-                <li><strong>Arbitrážní prodej:</strong> nad ziskovou cenu skladu baterie (nákup, účinnost, amortizace, marže).</li>
-                <li><strong>Agresivní prodej:</strong> při extrémní ceně nad limit prodeje.</li>
-                <li><strong>Solární export:</strong> řízený export přebytků z FVE bez vybíjení baterie.</li>
-              </ul>
-            </div>
-
-            <div class="ha-card tech-card">
-              <h3><span class="tech-num">4</span> Údržba, vytěžování &amp; 12h Touch-Lock</h3>
-              <ul class="tech-list">
-                <li><strong>Záporné ceny:</strong> &lt; 0 Kč stop přetokům, při hluboce záporných cenách režim <strong>GOLD</strong>.</li>
-                <li><strong>Údržba článků:</strong> 14–17 dní s čekáním na víkend, tvrdý limit <strong>21 dní</strong> za nejlevnější cenu.</li>
-                <li><strong>Oťukávač bojlerů:</strong> zkouška spirály při záporných cenách a přebytcích s hlídáním odběru.</li>
-                <li><strong>12h Touch-Lock:</strong> okamžitá online reakce na ruční zásah + automatický návrat po 12 h.</li>
+              <h3><span class="tech-num">2</span> Logika nákupu, prodeje, údržby &amp; zámků</h3>
+              <ul class="tech-list tabular">
+                <li><strong>Nákup &amp; prodej:</strong> dynamický výběr nejlevnějších oken OTE, arbitráž nad ziskovou cenu skladu a solární export bez vybíjení baterie.</li>
+                <li><strong>Údržba baterie:</strong> 14–20 dní čeká na víkend / levný spot, <strong>21+ dní</strong> kritické okno dne, <strong>Finisher (&gt; 98,5 %)</strong> pro dokončení balancování.</li>
+                <li><strong>Touch-Lock 12 h:</strong> okamžitá online reakce na ruční zásah + automatický návrat po 12 hodinách.</li>
               </ul>
             </div>
           </div>
 
           <div class="cyan-accent-card tech-doc-cta">
             <p>
-              Chcete vidět přesné prahy, kompletní rozhodovací strom Arbitra, parametry konfigurace i moduly pro kotelnu, kaskádu a bránu?
+              Chcete si projít kompletní rozhodovací strom Arbitra, přesné prahy, slovníček konfigurace i moduly pro kotelnu, kaskádu a bránu?
             </p>
             <a href="dokumentace.html" class="btn btn-cyan">Otevřít kompletní dokumentaci →</a>
           </div>
@@ -1916,103 +2075,182 @@
     </section>
 
     <!-- ======================================================================
-         5. UKÁZKY Z APLIKACE (6 REÁLNÝCH SCREENSHOTŮ + LIGHTBOX)
+         6. OKRAJOVÉ STAVY (#odolnost)
+         ====================================================================== -->
+    <section id="odolnost" class="section">
+      <div class="container">
+        <div class="app-section-head">
+          <h2 class="app-section-title">ODLADĚNO V REÁLNÉM PROVOZU – ŘEŠENÍ OKRAJOVÝCH STAVŮ</h2>
+          <div class="app-section-sub sub-cyan">Skutečná hodnota EMS se nepozná za jasného dne, ale v situacích, kdy realita překvapí</div>
+        </div>
+
+        <div class="edge-grid">
+          <article class="ha-card edge-card e-amber">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: var(--amber);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 14" />
+                </svg>
+              </div>
+              <h3>Reality Check v 11:00</h3>
+            </div>
+            <p>
+              Pokud do 11:00 reálná výroba nedosáhne alespoň <strong>25 %</strong> plánu Solcastu (inverze, mlha), systém předpověď ignoruje a přepne do ochranného režimu.
+            </p>
+          </article>
+
+          <article class="ha-card edge-card e-red">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: var(--red-soft);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                </svg>
+              </div>
+              <h3>BMS Sonda &amp; teplotní throttling</h3>
+            </div>
+            <p>
+              Při nízké teplotě baterie (<strong>&lt; 15 °C / &lt; 5 °C</strong>) nebo přehřátí (<strong>&ge; 50 °C</strong>) upravuje nabíjecí výkon. Sleduje i reálný výkon BMS a adaptivně přepočítá počet slotů.
+            </p>
+          </article>
+
+          <article class="ha-card edge-card e-purple">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: var(--purple-soft);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="18" height="10" rx="2" />
+                  <line x1="22" y1="11" x2="22" y2="13" />
+                  <line x1="6" y1="11" x2="6" y2="13" />
+                  <line x1="10" y1="11" x2="10" y2="13" />
+                </svg>
+              </div>
+              <h3>21denní pojistka lázní baterie</h3>
+            </div>
+            <p>
+              Mezi 14. a 20. dnem čeká na rozumnou cenu nebo víkend. Pokud ceny neklesnou, <strong>21. den</strong> převezme řízení pojistka a srovná články v nejlevnějším okně dne.
+            </p>
+          </article>
+
+          <article class="ha-card edge-card e-emerald">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: var(--emerald-soft);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              </div>
+              <h3>Asymetrická ochrana relé proti cyklování</h3>
+            </div>
+            <p>
+              Při přechodu mraků vypíná spirály okamžitě (ochrana baterie před rázem), ale zapíná až po povinné <strong>30s pauze</strong>. Relé necvakají a šetří se hardware.
+            </p>
+          </article>
+
+          <article class="ha-card edge-card e-cyan">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: var(--cyan);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </div>
+              <h3>12h Touch-Lock (detekce zásahu člověka)</h3>
+            </div>
+            <p>
+              Systém spolehlivě rozlišuje ruční zásah člověka od zápisu automatiky. Pohnutím posuvníku se parametr zamkne na <strong>12 hodin</strong> bez přetlačování.
+            </p>
+          </article>
+
+          <article class="ha-card edge-card e-cyan">
+            <div class="edge-head">
+              <div class="edge-icon" style="color: #60a5fa;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </div>
+              <h3>Lokální odolnost při výpadku internetu</h3>
+            </div>
+            <p>
+              Střídač je řízen <strong>100 % lokálně</strong>. Při výpadku dat z OTE nebo předpovědi přejde na bezpečné rámcové hodnoty, drží cache čidel a vždy funguje ruční ovládání.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. UKÁZKY Z APLIKACE (#ukazky)
          ====================================================================== -->
     <section id="ukazky" class="section section-alt">
       <div class="container">
         <div class="app-section-head">
           <h2 class="app-section-title">PŘEHLEDNÉ OVLÁDÁNÍ V HOME ASSISTANTU</h2>
-          <div class="app-section-sub sub-amber">Reálné obrazovky z aplikace (kliknutím zvětšíte)</div>
+          <div class="app-section-sub sub-amber">Reálné obrazovky z aplikace (kliknutím otevřete plnou velikost)</div>
         </div>
 
-        <div class="showcase-grid showcase-grid-2">
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Jádro &amp; FVE (Hlavní přehled)">
-              <img src="jadro-fve.png" alt="Jádro a FVE – Hlavní přehled" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+        <div class="showcase-grid">
+          <article class="ha-card shot-card" data-full="jadro-fve.png" data-title="Jádro &amp; FVE" data-desc="Hlavní strategie, stav baterie a živý energetický kříž.">
+            <div class="shot-frame">
+              <img src="jadro-fve-thumb.png" data-full="jadro-fve.png" alt="Jádro a FVE" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">jadro-fve.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
-              <h3>Jádro &amp; FVE (Hlavní přehled)</h3>
-              <p>Živá strategie systému, počasí, spotový graf i energetický kříž na jedné obrazovce.</p>
+              <h3>Jádro &amp; FVE</h3>
+              <p>Hlavní strategie, stav baterie a živý energetický kříž.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Předpověď &amp; Spotový trh OTE">
-              <img src="trh-slunce.png" alt="Předpověď a Spotový trh OTE" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="trh-slunce.png" data-title="Trh &amp; Slunce" data-desc="Spotové ceny OTE dnes i zítra v kombinaci se solární predikcí.">
+            <div class="shot-frame">
+              <img src="trh-slunce-thumb.png" data-full="trh-slunce.png" alt="Trh a Slunce" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">trh-slunce.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
-              <h3>Předpověď &amp; Spotový trh OTE</h3>
-              <p>Dnešní a zítřejší spotové ceny s vyznačeným prahem špičky a solární predikcí Solcast.</p>
+              <h3>Trh &amp; Slunce</h3>
+              <p>Spotové ceny OTE dnes i zítra v kombinaci se solární predikcí.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Ovládání na 2 tlačítka a 4 posuvníky">
-              <img src="ovladani.png" alt="Ovládání na 2 tlačítka a 4 posuvníky" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="ovladani.png" data-title="Ovládání na 2 tlačítka a 4 posuvníky" data-desc="Přehledné přepínače, 12h Touch-Lock a přehled zisku z tradingu.">
+            <div class="shot-frame">
+              <img src="ovladani-thumb.png" data-full="ovladani.png" alt="Ovládání na 2 tlačítka a 4 posuvníky" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">ovladani.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
               <h3>Ovládání na 2 tlačítka a 4 posuvníky</h3>
-              <p>Jednoduché přepínače nákupu/prodeje, hladina SOC, cenový strop a 12h manuální zámek.</p>
+              <p>Přehledné přepínače, 12h Touch-Lock a přehled zisku z tradingu.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Konfigurace jádra bez zásahu do kódu">
-              <img src="konfigurace.png" alt="Konfigurace jádra bez zásahu do kódu" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="konfigurace.png" data-title="Záložka Konfigurace" data-desc="Nastavení poplatků, kapacity baterie i výkonu bez zásahu do kódu.">
+            <div class="shot-frame">
+              <img src="konfigurace-thumb.png" data-full="konfigurace.png" alt="Záložka Konfigurace" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">konfigurace.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
-              <h3>Konfigurace jádra bez zásahu do kódu</h3>
-              <p>Ceny distribuce, amortizace, kapacita baterie i výkony měniče přehledně na posuvnících.</p>
+              <h3>Záložka Konfigurace</h3>
+              <p>Nastavení poplatků, kapacity baterie i výkonu bez zásahu do kódu.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Semafor pro náročné spotřebiče">
-              <img src="spotrebice.png" alt="Semafor pro náročné spotřebiče" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="spotrebice.png" data-title="Semafor spotřebičů" data-desc="Okamžité doporučení pro pračku, sušičku a myčku podle FVE a baterie.">
+            <div class="shot-frame">
+              <img src="spotrebice-thumb.png" data-full="spotrebice.png" alt="Semafor spotřebičů" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">spotrebice.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
-              <h3>Semafor pro náročné spotřebiče</h3>
-              <p>Okamžitý přehled, kdy je vhodné pustit pračku, sušičku nebo myčku podle baterie a slunce.</p>
+              <h3>Semafor spotřebičů</h3>
+              <p>Okamžité doporučení pro pračku, sušičku a myčku podle FVE a baterie.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Energetická řeka (2s Sankey diagram)">
-              <img src="sankey.png" alt="Energetická řeka – 2s Sankey diagram" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="sankey.png" data-title="Energetická řeka (2s Sankey)" data-desc="Živý tok každého wattu v reálném čase s 2vteřinovým intervalem.">
+            <div class="shot-frame">
+              <img src="sankey-thumb.png" data-full="sankey.png" alt="Energetická řeka 2s Sankey" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">sankey.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
-              <h3>Energetická řeka (2s Sankey diagram)</h3>
-              <p>Živý tok energie aktualizovaný každé 2 vteřiny – šířka proudu odpovídá reálnému výkonu.</p>
+              <h3>Energetická řeka (2s Sankey)</h3>
+              <p>Živý tok každého wattu v reálném čase s 2vteřinovým intervalem.</p>
             </div>
           </article>
         </div>
@@ -2020,61 +2258,49 @@
     </section>
 
     <!-- ======================================================================
-         6. ROZŠÍŘENÍ NA MÍRU
+         8. CHYTRÁ DOMÁCNOST V JEDNÉ APLIKACI (#rozsireni)
          ====================================================================== -->
     <section id="rozsireni" class="section">
       <div class="container">
         <div class="app-section-head">
-          <h2 class="app-section-title">CHYTRÁ DOMÁCNOST V JEDNÉ APLIKACI</h2>
-          <div class="app-section-sub sub-coral">Rozšíření na míru v Home Assistantu</div>
+          <h2 class="app-section-title">CHYTRÁ DOMÁCNOST V JEDNÉ APLIKACI – ROZŠÍŘENÍ NA MÍRU</h2>
+          <div class="app-section-sub sub-red">Kotelna, relé i brána pod jednou střechou</div>
           <p class="app-section-desc">
             Kromě samotné FVE lze systém rozšířit o řízení vytápění, akumulace, relé i přístupu k domu.
           </p>
         </div>
 
-        <div class="showcase-grid showcase-grid-3">
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Kotel Atmos, AKU nádrže &amp; Termodynamika">
-              <img src="kotel-termo.png" alt="Kotel Atmos, AKU nádrže a Termodynamika" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+        <div class="showcase-grid">
+          <article class="ha-card shot-card" data-full="kotel-termo.png" data-title="Kotel Atmos, AKU nádrže &amp; Termodynamika" data-desc="Teploty nádrží, výdrž do vybití, hlášení kdy přiložit a řízení směšovacího ventilu.">
+            <div class="shot-frame">
+              <img src="kotel-termo-thumb.png" data-full="kotel-termo.png" alt="Kotel Atmos, AKU nádrže a Termodynamika" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">kotel-termo.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
               <h3>Kotel Atmos, AKU nádrže &amp; Termodynamika</h3>
-              <p>Teploty nádrží, výdrž do vybití, ztráta domu, hlášení kdy přiložit a řízení směšovacího ventilu.</p>
+              <p>Teploty nádrží, výdrž do vybití, hlášení kdy přiložit a řízení směšovacího ventilu.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Chytré vytěžování, relé Shelly &amp; bazén">
-              <img src="zarizeni-rele.png" alt="Chytré vytěžování, relé Shelly a bazén" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="zarizeni-rele.png" data-title="Chytré vytěžování, relé Shelly &amp; bazén" data-desc="Kaskáda spirál, podlahovka, filtrace bazénu a historie spínání relé.">
+            <div class="shot-frame">
+              <img src="zarizeni-rele-thumb.png" data-full="zarizeni-rele.png" alt="Chytré vytěžování, relé Shelly a bazén" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">zarizeni-rele.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
               <h3>Chytré vytěžování, relé Shelly &amp; bazén</h3>
-              <p>Vytěžování bojlerů a nádrží, filtrace a ohřev bazénu, historie spínání relé.</p>
+              <p>Kaskáda spirál, podlahovka, filtrace bazénu a historie spínání relé.</p>
             </div>
           </article>
 
-          <article class="ha-card shot-card">
-            <div class="shot-frame" data-caption="Přístup, automatická brána &amp; kamery">
-              <img src="pristup-brana.png" alt="Přístup, automatická brána a kamery" loading="lazy" onerror="this.parentElement.classList.add('is-missing')" />
+          <article class="ha-card shot-card" data-full="pristup-brana.png" data-title="Přístup, automatická brána &amp; kamery" data-desc="Automatické otevírání vjezdové brány při příjezdu a živý náhled kamery.">
+            <div class="shot-frame">
+              <img src="pristup-brana-thumb.png" data-full="pristup-brana.png" alt="Přístup, automatická brána a kamery" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.dataset.full;this.style.objectFit='contain';}" />
               <span class="shot-zoom-badge">Zvětšit</span>
-              <div class="shot-fallback">
-                <span class="shot-file-chip">pristup-brana.png</span>
-                <small>Nahrajte screenshot do složky vedle index.html</small>
-              </div>
             </div>
             <div class="shot-body">
               <h3>Přístup, automatická brána &amp; kamery</h3>
-              <p>Automatické otevírání vjezdové brány při příjezdu a živý náhled kamery přímo v dashboardu.</p>
+              <p>Automatické otevírání vjezdové brány při příjezdu a živý náhled kamery.</p>
             </div>
           </article>
         </div>
@@ -2082,7 +2308,7 @@
     </section>
 
     <!-- ======================================================================
-         7. CENÍK
+         9. CENÍK (#cenik)
          ====================================================================== -->
     <section id="cenik" class="section section-alt">
       <div class="container">
@@ -2095,49 +2321,47 @@
           <!-- 1. Základní cena -->
           <article class="ha-card price-card">
             <h3 class="price-name">Základní cena</h3>
-            <p class="price-desc">Samostatná aplikace VYKY EMS 2 včetně instalace na vlastní server.</p>
+            <p class="price-desc">Samostatná aplikace včetně instalace na váš vlastní server.</p>
             <div class="price-amount">
               <span class="price-val tabular">3 000 Kč</span>
               <span class="price-period">jednorázově</span>
             </div>
             <a href="#kontakt" class="btn btn-glass">Objednat základ</a>
             <ul class="price-list">
-              <li><span class="chk">✓</span> Strategické režimy dle počasí (Solcast)</li>
-              <li><span class="chk">✓</span> Logika nákupu a prodeje na spotu</li>
-              <li><span class="chk">✓</span> Ochrana baterie a údržba článků</li>
-              <li><span class="chk">✓</span> 12h Touch-Lock a chytrý plánovač</li>
-              <li><span class="chk">✓</span> Záložka Konfigurace a slovníček pojmů</li>
+              <li><span class="chk">✓</span> Strategické režimy Solcast</li>
+              <li><span class="chk">✓</span> Logika nákupu a prodeje</li>
+              <li><span class="chk">✓</span> Ochrana a údržba baterie</li>
+              <li><span class="chk">✓</span> 12h Touch-Lock</li>
               <li class="muted div-top"><span class="crs">✕</span> Bez individuálního přizpůsobení</li>
-              <li class="muted"><span class="crs">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+              <li class="muted"><span class="crs">✕</span> Konzultační čas 1 000 Kč/hod</li>
             </ul>
           </article>
 
-          <!-- 2. Rozšířená cena (Doporučeno) -->
+          <!-- 2. Rozšířená cena -->
           <article class="ha-card price-card featured">
             <span class="featured-pill">Doporučeno pro maximum úspor</span>
             <h3 class="price-name">Rozšířená cena</h3>
-            <p class="price-desc">Řešení na míru pro tepelná čerpadla, bojlery, bazény a EV.</p>
+            <p class="price-desc">Individuální řešení pro domy s bojlerem, EV, kotelnou či podlahovkou.</p>
             <div class="price-amount">
               <span class="price-val">Individuálně</span>
             </div>
             <a href="#kontakt" class="btn btn-cyan">Poptat řešení na míru</a>
             <ul class="price-list">
-              <li><span class="chk">✓</span> <strong>Vše ze základní ceny</strong></li>
+              <li><span class="chk">✓</span> <strong>Vše ze základu</strong></li>
               <li><span class="chk">✓</span> Nákup pro těžké spotřebiče (Bojler / EV) ze záporných cen</li>
-              <li><span class="chk">✓</span> Bridge logika a Battery Freeze</li>
+              <li><span class="chk">✓</span> Bridge Logika + Battery Freeze</li>
               <li><span class="chk">✓</span> Oťukávač bojlerů</li>
-              <li><span class="chk">✓</span> Individuální přizpůsobení domu (kotel, AKU, relé, brána)</li>
-              <li class="muted div-top"><span class="crs">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+              <li><span class="chk">✓</span> Individuální přizpůsobení domu</li>
             </ul>
             <div class="ems3-note">
-              🚀 <strong>EMS 3 ve vývoji:</strong> Pokročilé řízení tepelných čerpadel, tradingu, BMS a funkce na míru.
+              🚀 <strong>Připravujeme EMS 3:</strong> Pokročilé řízení tepelných čerpadel, tradingu a BMS na míru.
             </div>
           </article>
 
           <!-- 3. Server mini -->
           <article class="ha-card price-card">
             <h3 class="price-name">Server mini</h3>
-            <p class="price-desc">Úsporný domácí server s Home Assistantem připravený k zapojení.</p>
+            <p class="price-desc">Úsporný server s Home Assistantem připravený k okamžitému zapojení.</p>
             <div class="price-amount">
               <span class="price-val tabular">6 000 Kč</span>
               <span class="price-period">jednorázově</span>
@@ -2145,23 +2369,28 @@
             <a href="#kontakt" class="btn btn-glass">Objednat se serverem</a>
             <ul class="price-list">
               <li><span class="chk">✓</span> Spotřeba jen 3 W v zátěži</li>
-              <li><span class="chk">✓</span> Neomezené přizpůsobení v Home Assistantu</li>
               <li><span class="chk">✓</span> Připraveno k okamžitému zapojení</li>
-              <li class="muted div-top"><span class="crs">✕</span> Podpora za konzultační čas 1 000 Kč/hod</li>
+              <li><span class="chk">✓</span> Neomezené přizpůsobení v Home Assistantu</li>
+              <li class="muted div-top"><span class="crs">✕</span> Konzultační čas 1 000 Kč/hod</li>
             </ul>
           </article>
         </div>
+
+        <!-- Hvězdičková poznámka pod ceníkem -->
+        <p class="pricing-footnote">
+          <strong>*</strong> VYKY EMS 2 je softwarová nadstavba nad vaší stávající technologií. Úhradou faktury souhlasíte s <a href="vop.html">Všeobecnými obchodními, licenčními a servisními podmínkami (VOP)</a> (včetně vyloučení odpovědnosti, reakční doby 24 h a práva omezit systém na pasivní monitoring při závadě instalace).
+        </p>
       </div>
     </section>
 
     <!-- ======================================================================
-         8. FAQ AKORDEON
+         10. FAQ AKORDEON (#faq)
          ====================================================================== -->
     <section id="faq" class="section">
       <div class="container">
         <div class="app-section-head center">
-          <h2 class="app-section-title">ČASTO SE NÁS PTÁTE</h2>
-          <div class="app-section-sub sub-cyan">Odpovědi na nejčastější obavy</div>
+          <h2 class="app-section-title">ODPOVĚDI NA NEJČASTĚJŠÍ OBAVY</h2>
+          <div class="app-section-sub sub-cyan">Často se nás ptáte</div>
         </div>
 
         <div class="faq-list">
@@ -2173,7 +2402,7 @@
             <div class="faq-body">
               <div class="faq-inner">
                 <p>
-                  <strong>Ne, v žádném případě.</strong> VYKY EMS 2 se střídačem pouze standardně komunikuje a posílá provozní pokyny pro nákup a prodej, nezasahuje do firmwaru ani vnitřního nastavení. <strong>Důležité upozornění:</strong> licence nezaručuje samotnou komunikaci — je potřeba ze strany zákazníka zajistit dostatečné a stabilní připojení střídače.
+                  <strong>Ne, v žádném případě.</strong> VYKY EMS 2 se střídačem pouze standardně komunikuje bez zásahu do firmwaru. <strong>Upozornění:</strong> licence nezaručuje komunikaci se střídačem — je potřeba ze strany zákazníka zajistit dostatečné a stabilní připojení.
                 </p>
               </div>
             </div>
@@ -2187,7 +2416,7 @@
             <div class="faq-body">
               <div class="faq-inner">
                 <p>
-                  Vůbec ne, systém funguje v režimu „nastav a zapomeň“. Navíc nabízím <strong>doplňkový individuální AI report</strong> – co se povedlo a kde je dobré nastavení zlepšit. Stejná data máte v Home Assistantu, ale AI je umí zpracovat do konkrétních návrhů zlepšení na základě vaší zpětné vazby.
+                  Ne, systém funguje v režimu „nastav a zapomeň“. Navíc nabízím možnost <strong>doplňkového individuálního AI reportu</strong> z dat Home Assistanta s konkrétními návrhy zlepšení na míru a zpětnou vazbou z provozu.
                 </p>
               </div>
             </div>
@@ -2201,7 +2430,7 @@
             <div class="faq-body">
               <div class="faq-inner">
                 <p>
-                  <strong>Střídač ovládáme lokálně.</strong> Když dočasně nejsou data z OTE nebo předpovědi Solcastu, systém se bezpečně drží rámcových hodnot. Kdykoliv navíc máte k dispozici <strong>ruční pohon</strong>.
+                  <strong>Střídač ovládáme lokálně.</strong> Při výpadku dat z OTE nebo předpovědi se systém bezpečně drží rámcových hodnot a kdykoliv máte k dispozici <strong>ruční pohon</strong>.
                 </p>
               </div>
             </div>
@@ -2215,7 +2444,21 @@
             <div class="faq-body">
               <div class="faq-inner">
                 <p>
-                  Ano, u podporovaných střídačů Deye, Solax a GoodWe. Automatická údržba a pravidelné balancování článků navíc prodlužuje jejich životnost.
+                  Ano, u podporovaných střídačů Deye, Solax a GoodWe. Pravidelná údržba a balancování článků každých <strong>14–21 dní</strong> navíc prodlužuje jejich životnost.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ha-card faq-item" data-open="false">
+            <button class="faq-btn" type="button" aria-expanded="false">
+              <span>Jaké jsou provozní hranice a co při technické závadě instalace?</span>
+              <svg class="faq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner">
+                <p>
+                  VYKY EMS je softwarová nadstavba – neopravuje chyby hardwaru, elektroinstalace ani fyzikální limity prochladlých baterií (BMS). Standardní reakční doba na podněty je <strong>do 24 hodin</strong>. Pokud má instalace technickou závadu nebo chybná data, vyhrazuji si z bezpečnostních důvodů právo omezit systém na režim <strong>Pouze monitoring</strong> do doby opravy. Podrobnosti najdete ve <a href="vop.html">Všeobecných obchodních podmínkách (VOP)</a>.
                 </p>
               </div>
             </div>
@@ -2225,15 +2468,23 @@
     </section>
 
     <!-- ======================================================================
-         9. ZÁVĚREČNÉ CTA & KONTAKT
+         11. ZÁVĚREČNÉ CTA & KONTAKT (#kontakt)
          ====================================================================== -->
     <section id="kontakt" class="section section-alt">
       <div class="container">
         <div class="cta-box">
           <div class="app-section-sub sub-emerald" style="margin-bottom: 10px;">KLID V HLAVĚ, ENERGIE POD KONTROLOU</div>
           <h2>Pusťte to z hlavy a vyrazte do přírody. Vaše FVE maká za vás.</h2>
+
+          <div class="philosophy-box">
+            <span class="philosophy-label">Náš přístup &amp; filozofie</span>
+            <p>
+              Nejsme masová továrna na stovky stejných krabiček. Stavíme na klonování roky prověřeného jádra a individuálních úpravách na míru pro nižší desítky spokojených domácností. Každý dům, kotelna i rodinný režim je jiný — proto dostanete osobní přístup a reálnou přidanou hodnotu, ne anonymní podporu.
+            </p>
+          </div>
+
           <p>
-            Napište nebo zavolejte. Probereme váš střídač, baterii i možnosti zapojení a navrhneme nejvýhodnější řešení pro váš dům.
+            Zavolejte nebo napište. Probereme váš střídač, baterii i možnosti zapojení a doladíme řešení přesně pro váš dům.
           </p>
           <div class="cta-btns">
             <a href="tel:+420774996629" class="btn btn-cyan">
@@ -2256,19 +2507,21 @@
   </main>
 
   <!-- ========================================================================
-       10. PATIČKA
+       12. PATIČKA
        ======================================================================== -->
   <footer class="footer">
     <div class="container footer-inner">
       <p>VYKY EMS 2 | Česká republika</p>
       <div class="footer-links">
-        <a href="#pilire">Pilíře</a>
+        <a href="#hud">Přehled HUD</a>
+        <a href="#pilire">4 pilíře</a>
         <a href="#jak-to-funguje">Jak to funguje</a>
+        <a href="#odolnost">Reálný provoz</a>
         <a href="#ukazky">Ukázky</a>
-        <a href="#rozsireni">Rozšíření</a>
         <a href="#cenik">Ceník</a>
         <a href="#faq">FAQ</a>
         <a href="dokumentace.html" class="footer-doc">Dokumentace</a>
+        <a href="vop.html">VOP</a>
       </div>
     </div>
   </footer>
@@ -2278,7 +2531,8 @@
     <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Zavřít náhled">&times;</button>
     <div class="lightbox-dialog">
       <img id="lightbox-img" src="" alt="" />
-      <div id="lightbox-caption" class="lightbox-caption"></div>
+      <div id="lightbox-title" class="lightbox-title"></div>
+      <div id="lightbox-desc" class="lightbox-desc"></div>
     </div>
   </div>
 
@@ -2330,26 +2584,30 @@
         });
       });
 
-      // 4. Lightbox pro zvětšení reálných screenshotů
+      // 4. Lightbox pro zvětšení plných screenshotů (data-full)
       const lightbox = document.getElementById('lightbox');
       const lightboxImg = document.getElementById('lightbox-img');
-      const lightboxCaption = document.getElementById('lightbox-caption');
+      const lightboxTitle = document.getElementById('lightbox-title');
+      const lightboxDesc = document.getElementById('lightbox-desc');
       const lightboxClose = document.getElementById('lightbox-close');
 
       function closeLightbox() {
         lightbox.classList.remove('open');
         lightboxImg.src = '';
+        document.body.style.overflow = '';
       }
 
-      document.querySelectorAll('.shot-frame').forEach((frame) => {
-        frame.addEventListener('click', () => {
-          if (frame.classList.contains('is-missing')) return;
-          const img = frame.querySelector('img');
-          if (!img) return;
-          lightboxImg.src = img.src;
-          lightboxImg.alt = img.alt;
-          lightboxCaption.textContent = frame.getAttribute('data-caption') || img.alt;
+      document.querySelectorAll('.shot-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const fullSrc = card.getAttribute('data-full');
+          if (!fullSrc) return;
+          lightboxImg.src = fullSrc;
+          lightboxImg.alt = card.getAttribute('data-title') || '';
+          lightboxTitle.textContent = card.getAttribute('data-title') || '';
+          lightboxDesc.textContent = card.getAttribute('data-desc') || '';
           lightbox.classList.add('open');
+          lightbox.scrollTop = 0;
+          document.body.style.overflow = 'hidden';
         });
       });
 
